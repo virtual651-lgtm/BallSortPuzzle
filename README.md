@@ -4,7 +4,7 @@ Kotlin + Jetpack Compose + Material 3 + Hilt + DataStore ile geliştirilmiş mod
 
 ## Özellikler
 
-- **Royal Pacing & Saraylar Sistemi (Sonsuz Ölçeklenebilir):** 
+- **Royal Pacing & Saraylar Sistemi (Sonsuz Ölçeklenebilir):**
   - Her 10 bölümde bir dinamik ritim: 5. Bölüm Zor 🟣, 9. Bölüm Süper Zor 🔴, 10. Bölüm Hükümdar / Vezir Boss Düellosu 👑.
   - Her 100 bölümde bir Çağ değişimi: 1–100 Şah Sarayı, 101–200 Sultan Divanı, 201–300 Han Otağı, 301–400 Halife Köşkü (binlerce bölüme uzanan algoritmik yapı).
   - **Süre Baskısız Saf Bulmaca (v1.3.1):** Boss seviyelerinde geri sayım stresi yerine stratejik hamle sayacı odaklı saf bulmaca deneyimi.
