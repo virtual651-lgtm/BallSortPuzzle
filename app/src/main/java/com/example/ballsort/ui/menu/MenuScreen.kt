@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -307,13 +308,13 @@ fun MenuScreen(
 
                 Spacer(modifier = Modifier.weight(0.6f))
 
-                // 3. BÜYÜK 3D "BAŞLA" BUTONU — Nefes alan nabız animasyonu
+                // 3. BÜYÜK 3D "BAŞLA" BUTONU — Extruded 3D derinlik + nefes alan nabız animasyonu
                 val pulseTransition = rememberInfiniteTransition(label = "playPulse")
                 val pulseScale by pulseTransition.animateFloat(
                     initialValue = 1f,
-                    targetValue = 1.030f,
+                    targetValue = 1.025f,
                     animationSpec = infiniteRepeatable(
-                        animation = tween(900, easing = FastOutSlowInEasing),
+                        animation = tween(950, easing = FastOutSlowInEasing),
                         repeatMode = RepeatMode.Reverse,
                     ),
                     label = "playScale",
@@ -326,69 +327,98 @@ fun MenuScreen(
                     label = "playPress",
                 )
 
-                Button(
-                    onClick = { onPlayLevel(uiState.nextLevelId) },
-                    interactionSource = playInteraction,
-                    contentPadding = PaddingValues(0.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = Color.Transparent
-                    ),
+                val btnGradient = if (isDark) {
+                    listOf(Color(0xFFFFD54F), Color(0xFFFFB300), Color(0xFFFF8F00))
+                } else {
+                    listOf(Color(0xFF4CAF50), Color(0xFF2E7D32), Color(0xFF1B5E20))
+                }
+                val btnRimColor = if (isDark) Color(0xFFC67100) else Color(0xFF0D3B12)
+                val btnBorder = if (isDark) Color(0xFFFFE082) else Color(0xFFA5D6A7)
+
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .height(60.dp)
                         .scale(playPressScale),
                 ) {
-                    val btnGradient = if (isDark) {
-                        listOf(Color(0xFFFFC107), Color(0xFFFFA000))
-                    } else {
-                        listOf(Color(0xFF388E3C), Color(0xFF1B5E20))
-                    }
-                    val btnBorder = if (isDark) Color(0xFFFFD54F) else Color(0xFF81C784)
-
+                    // 3D Alt Kalınlık Katmanı
                     Box(
-                        contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                brush = Brush.verticalGradient(btnGradient),
-                                shape = RoundedCornerShape(28.dp),
-                            )
-                            .border(BorderStroke(2.dp, btnBorder), shape = RoundedCornerShape(28.dp)),
+                            .fillMaxWidth()
+                            .height(54.dp)
+                            .align(Alignment.BottomCenter)
+                            .background(btnRimColor, RoundedCornerShape(28.dp)),
+                    )
+
+                    Button(
+                        onClick = { onPlayLevel(uiState.nextLevelId) },
+                        interactionSource = playInteraction,
+                        contentPadding = PaddingValues(0.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(54.dp)
+                            .align(if (isPlayPressed) Alignment.BottomCenter else Alignment.TopCenter),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    brush = Brush.verticalGradient(btnGradient),
+                                    shape = RoundedCornerShape(28.dp),
+                                )
+                                .border(BorderStroke(2.dp, btnBorder), shape = RoundedCornerShape(28.dp)),
                         ) {
+                            // Üst cam parıltı şeridi
                             Box(
-                                contentAlignment = Alignment.Center,
                                 modifier = Modifier
-                                    .size(30.dp)
-                                    .background(Color.White.copy(alpha = 0.28f), CircleShape),
+                                    .align(Alignment.TopCenter)
+                                    .fillMaxWidth(0.88f)
+                                    .height(10.dp)
+                                    .padding(top = 3.dp)
+                                    .background(
+                                        Color.White.copy(alpha = 0.24f),
+                                        RoundedCornerShape(50),
+                                    ),
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center,
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(22.dp),
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .background(Color.White.copy(alpha = 0.28f), CircleShape),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PlayArrow,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = if (uiState.hasInProgress) {
+                                        stringResource(R.string.menu_continue, uiState.nextLevelId)
+                                    } else {
+                                        stringResource(R.string.menu_play_short)
+                                    },
+                                    color = Color.White,
+                                    fontSize = 21.sp,
+                                    fontWeight = FontWeight.Black,
                                 )
                             }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = if (uiState.hasInProgress) {
-                                    stringResource(R.string.menu_continue, uiState.nextLevelId)
-                                } else {
-                                    stringResource(R.string.menu_play_short)
-                                },
-                                color = Color.White,
-                                fontSize = 21.sp,
-                                fontWeight = FontWeight.Black,
-                            )
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.weight(0.6f))
+                Spacer(modifier = Modifier.weight(0.55f))
 
                 // 4. 3'LÜ DAİRESEL NAVİGASYON (Seviyeler, Başarılar, Tema)
                 Row(
@@ -416,90 +446,54 @@ fun MenuScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.weight(0.6f))
+                Spacer(modifier = Modifier.weight(0.55f))
 
-                // 5. MOD VE EYLEM BUTONLARI (2x2 Düzen: Bot Düellosu & Wi-Fi Düello / Günlük & Nasıl Oynanır)
+                // 5. RENKLİ MOD KARTLARI (2x2 Düzen: Bot Düellosu & Wi-Fi Düello / Günlük & Nasıl Oynanır)
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    FilledTonalButton(
+                    ModeActionCard(
+                        icon = Icons.Default.Bolt,
+                        label = stringResource(R.string.menu_duel_bot),
+                        accentColor = if (isDark) Color(0xFFAB47BC) else Color(0xFF7B1FA2),
+                        isDark = isDark,
                         onClick = { showBotDifficultyDialog = true },
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                    ) {
-                        Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.menu_duel_bot),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
-                    FilledTonalButton(
+                        modifier = Modifier.weight(1f),
+                    )
+                    ModeActionCard(
+                        icon = Icons.Default.Wifi,
+                        label = stringResource(R.string.menu_duel_lan_short),
+                        accentColor = if (isDark) Color(0xFF29B6F6) else Color(0xFF0277BD),
+                        isDark = isDark,
                         onClick = { showLanLobby = true },
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                    ) {
-                        Icon(Icons.Default.Wifi, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.menu_duel_lan_short),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
+                        modifier = Modifier.weight(1f),
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    FilledTonalButton(
+                    ModeActionCard(
+                        icon = if (uiState.isDailyCompleted) Icons.Default.CheckCircle else Icons.Default.CalendarToday,
+                        label = if (uiState.isDailyCompleted) stringResource(R.string.menu_daily_done)
+                               else stringResource(R.string.menu_daily_challenge),
+                        accentColor = if (isDark) Color(0xFFFFB300) else Color(0xFFE65100),
+                        isDark = isDark,
                         onClick = { onPlayLevel(-1) },
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                    ) {
-                        Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = if (uiState.isDailyCompleted) stringResource(R.string.menu_daily_done)
-                                   else stringResource(R.string.menu_daily_challenge),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
-                    FilledTonalButton(
+                        modifier = Modifier.weight(1f),
+                    )
+                    ModeActionCard(
+                        icon = Icons.Default.Lightbulb,
+                        label = stringResource(R.string.menu_howto),
+                        accentColor = if (isDark) Color(0xFF26A69A) else Color(0xFF2E7D32),
+                        isDark = isDark,
                         onClick = onOpenHowTo,
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                    ) {
-                        Icon(Icons.Default.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.menu_howto),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
+                        modifier = Modifier.weight(1f),
+                    )
                 }
 
                 Spacer(modifier = Modifier.weight(0.3f))
@@ -1181,6 +1175,72 @@ private fun GlossyBall(ballColor: Color, size: Dp) {
             )
             .border(0.5.dp, Color.White.copy(alpha = 0.4f), CircleShape),
     )
+}
+
+@Composable
+private fun ModeActionCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    accentColor: Color,
+    isDark: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.94f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f),
+        label = "modeCard_$label",
+    )
+
+    val containerBg = if (isDark) {
+        Color(0xFF191E4B).copy(alpha = 0.90f)
+    } else {
+        Color.White.copy(alpha = 0.88f)
+    }
+
+    Surface(
+        onClick = onClick,
+        interactionSource = interactionSource,
+        shape = RoundedCornerShape(18.dp),
+        color = containerBg,
+        border = BorderStroke(1.5.dp, accentColor.copy(alpha = if (isDark) 0.55f else 0.45f)),
+        shadowElevation = 3.dp,
+        modifier = modifier
+            .height(48.dp)
+            .scale(scale),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(28.dp)
+                    .background(accentColor.copy(alpha = 0.18f), RoundedCornerShape(10.dp)),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = label,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isDark) Color.White else Color(0xFF1B4332),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 @Composable

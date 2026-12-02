@@ -5,9 +5,13 @@
  */
 package com.example.ballsort.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -26,15 +31,17 @@ import androidx.compose.material.icons.filled.AddBox
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -84,59 +91,71 @@ fun GameBottomBar(
         else -> "80🪙"
     }
 
-    Surface(
-        color = Color.Transparent,
-        modifier = modifier.fillMaxWidth(),
+    val dockBg = if (isDark) Color(0xFF151942).copy(alpha = 0.85f) else Color.White.copy(alpha = 0.78f)
+    val dockBorder = if (isDark) Color(0xFF424B96).copy(alpha = 0.65f) else Color(0xFFA5D6A7)
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = dockBg,
+            border = BorderStroke(1.5.dp, dockBorder),
+            shadowElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            // Geri Al (Undo) + Dinamik Hak/Altın Rozeti
-            CircularGameAction(
-                icon = Icons.AutoMirrored.Filled.Undo,
-                label = stringResource(R.string.action_undo),
-                badgeText = undoBadge,
-                enabled = canUndo && !isSwapMode,
-                isDark = isDark,
-                onClick = onUndo,
-            )
-
-            // Top Takası (Swap Booster)
-            CircularGameAction(
-                icon = Icons.Default.SwapHoriz,
-                label = stringResource(R.string.action_swap),
-                badgeText = swapBadge,
-                enabled = true,
-                isDark = isDark,
-                isHighlighted = isSwapMode,
-                onClick = onSwap,
-            )
-
-            // İpucu (Hint / Ampul)
-            CircularGameAction(
-                icon = Icons.Default.Lightbulb,
-                label = stringResource(R.string.action_hint),
-                badgeText = "💡",
-                enabled = !isSolvingHint && !isSwapMode,
-                loading = isSolvingHint,
-                isDark = isDark,
-                onClick = onHint,
-            )
-
-            // Ekstra Tüp (+1)
-            if (extraTubeAvailable) {
+            Row(
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+            ) {
+                // Geri Al (Undo) + Dinamik Hak/Altın Rozeti
                 CircularGameAction(
-                    icon = Icons.Default.AddBox,
-                    label = stringResource(R.string.action_add_tube),
-                    badgeText = tubeBadge,
-                    enabled = !isSwapMode,
+                    icon = Icons.AutoMirrored.Filled.Undo,
+                    label = stringResource(R.string.action_undo),
+                    badgeText = undoBadge,
+                    enabled = canUndo && !isSwapMode,
                     isDark = isDark,
-                    onClick = onAddTube,
+                    onClick = onUndo,
                 )
+
+                // Top Takası (Swap Booster)
+                CircularGameAction(
+                    icon = Icons.Default.SwapHoriz,
+                    label = stringResource(R.string.action_swap),
+                    badgeText = swapBadge,
+                    enabled = true,
+                    isDark = isDark,
+                    isHighlighted = isSwapMode,
+                    onClick = onSwap,
+                )
+
+                // İpucu (Hint / Ampul)
+                CircularGameAction(
+                    icon = Icons.Default.Lightbulb,
+                    label = stringResource(R.string.action_hint),
+                    badgeText = "💡",
+                    enabled = !isSolvingHint && !isSwapMode,
+                    loading = isSolvingHint,
+                    isDark = isDark,
+                    onClick = onHint,
+                )
+
+                // Ekstra Tüp (+1)
+                if (extraTubeAvailable) {
+                    CircularGameAction(
+                        icon = Icons.Default.AddBox,
+                        label = stringResource(R.string.action_add_tube),
+                        badgeText = tubeBadge,
+                        enabled = !isSwapMode,
+                        isDark = isDark,
+                        onClick = onAddTube,
+                    )
+                }
             }
         }
     }
@@ -154,40 +173,65 @@ private fun CircularGameAction(
     loading: Boolean = false,
     isHighlighted: Boolean = false,
 ) {
-    val buttonBg = when {
-        isHighlighted -> if (isDark) Color(0xFFFFB300) else Color(0xFFFFC107)
-        isDark -> Color(0xFF1E2352)
-        else -> Color(0xFFC8E6C9)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed && enabled) 0.90f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f),
+        label = "actionScale_$label",
+    )
+
+    val buttonGrad = when {
+        isHighlighted -> listOf(Color(0xFFFFD54F), Color(0xFFFFA000))
+        isDark -> listOf(Color(0xFF28306E), Color(0xFF1A1F4B))
+        else -> listOf(Color(0xFFE8F5E9), Color(0xFFC8E6C9))
+    }
+    val rimColor = when {
+        isHighlighted -> Color(0xFFC67100)
+        isDark -> Color(0xFF0E1233)
+        else -> Color(0xFF81C784)
     }
     val buttonBorder = when {
-        isHighlighted -> BorderStroke(2.dp, Color(0xFFFFD54F))
-        isDark -> BorderStroke(1.5.dp, Color(0xFF3B4380))
-        else -> BorderStroke(1.5.dp, Color(0xFFA5D6A7))
+        isHighlighted -> BorderStroke(2.dp, Color(0xFFFFF59D))
+        isDark -> BorderStroke(1.5.dp, Color(0xFF4C57A3))
+        else -> BorderStroke(1.5.dp, Color(0xFF81C784))
     }
     val iconTint = when {
-        isHighlighted -> Color.Black
+        isHighlighted -> Color(0xFF3E2723)
         isDark -> Color.White
         else -> Color(0xFF1B4332)
     }
     val labelColor = when {
         isHighlighted -> if (isDark) Color(0xFFFFD54F) else Color(0xFFE65100)
         isDark -> Color(0xFFE0E0E0)
-        else -> Color(0xFF2E7D32)
+        else -> Color(0xFF1B4332)
     }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier,
+        modifier = modifier.scale(pressScale),
     ) {
         Box(contentAlignment = Alignment.Center) {
+            // 3D Alt Kenar Derinliği
+            Box(
+                modifier = Modifier
+                    .size(54.dp)
+                    .offset(y = if (enabled) 3.dp else 0.dp)
+                    .background(
+                        color = if (enabled) rimColor else Color.Transparent,
+                        shape = CircleShape,
+                    ),
+            )
             Surface(
                 onClick = onClick,
+                interactionSource = interactionSource,
                 enabled = enabled && !loading,
                 shape = CircleShape,
-                color = buttonBg,
+                color = Color.Transparent,
                 border = buttonBorder,
-                shadowElevation = if (enabled) 4.dp else 0.dp,
-                modifier = Modifier.size(54.dp),
+                modifier = Modifier
+                    .size(54.dp)
+                    .background(Brush.verticalGradient(buttonGrad), CircleShape),
             ) {
                 Box(
                     contentAlignment = Alignment.Center,

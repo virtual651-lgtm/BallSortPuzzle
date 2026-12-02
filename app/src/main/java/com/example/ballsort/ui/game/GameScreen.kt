@@ -203,7 +203,13 @@ fun GameScreenContent(
     var boardRootTopLeft by remember { mutableStateOf(Offset.Zero) }
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
-    GameBackdrop(modifier = modifier.fillMaxSize()) {
+    val eraIndex = if (!uiState.isDaily && !uiState.isLanDuel && uiState.levelId > 0) {
+        (uiState.levelId - 1) / 100
+    } else {
+        0
+    }
+
+    GameBackdrop(eraIndex = eraIndex, modifier = modifier.fillMaxSize()) {
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             modifier = Modifier

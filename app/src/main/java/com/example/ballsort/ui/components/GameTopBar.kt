@@ -83,7 +83,12 @@ fun GameTopBar(
     }
 
     Surface(
-        color = Color.Transparent,
+        color = if (isDark) Color(0xFF12163B).copy(alpha = 0.65f) else Color.White.copy(alpha = 0.65f),
+        shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
+        border = BorderStroke(
+            1.dp,
+            if (isDark) Color(0xFF3B4380).copy(alpha = 0.55f) else Color(0xFFA5D6A7).copy(alpha = 0.8f),
+        ),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
