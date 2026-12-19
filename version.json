@@ -1,6 +1,6 @@
 {
-  "latestVersionCode": 14,
-  "versionName": "1.4.1",
+  "latestVersionCode": 15,
+  "versionName": "1.4.2",
   "apkUrl": "https://github.com/virtual651-lgtm/BallSortPuzzle/releases/latest/download/app-release.apk",
-  "notes": "👑 Osmanlı Sarayı & 3D Arayüz Güncellemesi (v1.4.1):\n• 🎨 Baştan Sona Yenilenen 3D Arayüz: Açılış ekranıyla uyumlu altın çerçeveli, parlak ve animasyonlu Ana Menü, Oyun Ekranı, Seviye Seçim, Ayarlar, Nasıl Oynanır ve Kazanma Diyaloğu.\n• 🏰 Osmanlı & Hükümdar İllüstrasyonları: Şah Sarayı, Sultan Divanı, Han Otağı ve 1. Çağ'daki 10 hükümdar/karakter için 13 özel 3D WebP görsel!\n• ✨ Bölüm Başlangıç Animasyonu: Her bölümde çağ/zorluk arması ve Boss karşılaşmalarında özel ışık huzmeli hükümdar giriş kartı.\n• ⚔️ Gerçek 10 Bölümlük Zorluk Döngüsü & Dengelenmiş Ekonomi."
+  "notes": "🛠️ Tüp Hizası Düzeltmesi & Wi-Fi Seviye Seçimi (v1.4.2):\n• ⚽ Alt Satır Top Boyutu Düzeltildi: 3 satırlı (13 tüplü) bölümlerde en alttaki topların küçük görünmesi sorunu tamamen giderildi.\n• 📶 Wi-Fi Düello Seviye Seçimi: Oda kurarken Çırak, Kolay, Orta veya Zor seviyesini (renk sayısını) seçebilir, rakibinizle aynı seviyede yarışabilirsiniz!"
 }

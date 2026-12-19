@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -215,7 +216,7 @@ fun TubeView(
     }
 
     val spacing = 4.dp
-    val tubeInnerHeight = (ballSize * capacity) + (spacing * (capacity + 1)) + 8.dp
+    val tubeInnerHeight = (ballSize * capacity) + (spacing * (capacity + 1)) + 10.dp
     val tubeShape = RoundedCornerShape(
         topStart = 8.dp,
         topEnd = 8.dp,
@@ -422,8 +423,8 @@ fun TubeView(
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .width(ballSize)
-                            .height(ballSize)
+                            .size(ballSize)
+                            .requiredSize(ballSize)
                             .onGloballyPositioned { coords ->
                                 val pos = coords.positionInRoot()
                                 onSlotMeasured(

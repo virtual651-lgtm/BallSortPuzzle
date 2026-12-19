@@ -449,9 +449,9 @@ private fun computeDimensions(
     val totalHorizontalOverhead = tubeHorizontalGap * (maxPerRow - 1) + tubeOuterHorizontalPadding * maxPerRow
     val maxTubeW = ((availableWidth - totalHorizontalOverhead) / maxPerRow).coerceIn(32.dp, 68.dp)
 
-    // TubeView dikey sabitleri: üst çıkış (22.dp) + gövde dolgusu (8.dp) + slot aralıkları (4.dp * (capacity + 1))
-    val perTubeVerticalOverhead = 22.dp + 8.dp + 4.dp * (capacity + 1)
-    val totalVerticalOverhead = rowVerticalGap * (rowCount - 1) + perTubeVerticalOverhead * rowCount + 4.dp
+    // TubeView dikey sabitleri: üst çıkış (22.dp) + cam ağız bileziği (8.dp) + gövde iç dolgusu (10.dp) + slot aralıkları
+    val perTubeVerticalOverhead = 22.dp + 8.dp + 10.dp + 4.dp * (capacity + 1)
+    val totalVerticalOverhead = rowVerticalGap * (rowCount - 1) + perTubeVerticalOverhead * rowCount + 8.dp
     val maxBallByHeight = ((availableHeight - totalVerticalOverhead) / (rowCount * capacity)).coerceIn(16.dp, 46.dp)
     val maxBallByWidth = (maxTubeW - 14.dp).coerceIn(16.dp, 46.dp)
 
