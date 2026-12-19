@@ -55,47 +55,54 @@ fun DrawScope.drawBall(
     when (BallSkin.fromId(ballSkin)) {
         BallSkin.CLASSIC -> {
             val lighter = Color(
-                red = (color.red + (1f - color.red) * 0.45f).coerceIn(0f, 1f),
-                green = (color.green + (1f - color.green) * 0.45f).coerceIn(0f, 1f),
-                blue = (color.blue + (1f - color.blue) * 0.45f).coerceIn(0f, 1f),
+                red = (color.red + (1f - color.red) * 0.52f).coerceIn(0f, 1f),
+                green = (color.green + (1f - color.green) * 0.52f).coerceIn(0f, 1f),
+                blue = (color.blue + (1f - color.blue) * 0.52f).coerceIn(0f, 1f),
                 alpha = 1f,
             )
             val darker = Color(
-                red = (color.red * 0.65f).coerceIn(0f, 1f),
-                green = (color.green * 0.65f).coerceIn(0f, 1f),
-                blue = (color.blue * 0.65f).coerceIn(0f, 1f),
+                red = (color.red * 0.54f).coerceIn(0f, 1f),
+                green = (color.green * 0.54f).coerceIn(0f, 1f),
+                blue = (color.blue * 0.54f).coerceIn(0f, 1f),
                 alpha = 1f,
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(lighter, color, darker),
-                    center = Offset(center.x - radius * 0.30f, center.y - radius * 0.30f),
-                    radius = radius * 1.35f,
+                    colors = listOf(lighter, color, color, darker),
+                    center = Offset(center.x - radius * 0.30f, center.y - radius * 0.34f),
+                    radius = radius * 1.42f,
                 ),
                 radius = radius,
                 center = center,
             )
-            // Yumuşak ışık parıltısı
-            drawCircle(
-                color = Color.White.copy(alpha = 0.55f),
-                radius = radius * 0.26f,
-                center = Offset(center.x - radius * 0.32f, center.y - radius * 0.32f),
+            // Üst sol oval cam parlaklığı (Açılış ekranındaki parlak küre stili)
+            drawOval(
+                color = Color.White.copy(alpha = 0.68f),
+                topLeft = Offset(center.x - radius * 0.56f, center.y - radius * 0.72f),
+                size = Size(radius * 0.58f, radius * 0.30f),
             )
-            // Keskin parlak nokta (Royal Kingdom / Casual Game stili)
+            // Keskin parlak nokta
             drawCircle(
-                color = Color.White.copy(alpha = 0.90f),
+                color = Color.White.copy(alpha = 0.94f),
                 radius = radius * 0.11f,
-                center = Offset(center.x - radius * 0.35f, center.y - radius * 0.35f),
+                center = Offset(center.x - radius * 0.34f, center.y - radius * 0.52f),
             )
-            // Alt kenar ortam yansıması
+            // Alt sağ iç yansıma (bounce light)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.20f)),
-                    center = Offset(center.x + radius * 0.25f, center.y + radius * 0.25f),
-                    radius = radius * 0.85f,
+                    colors = listOf(Color.White.copy(alpha = 0.28f), Color.Transparent),
+                    center = Offset(center.x + radius * 0.34f, center.y + radius * 0.42f),
+                    radius = radius * 0.55f,
                 ),
                 radius = radius,
                 center = center,
+            )
+            // İnce parlak kenar ışığı
+            drawCircle(
+                color = Color.White.copy(alpha = 0.38f),
+                radius = radius - 0.75f,
+                center = center,
+                style = Stroke(width = 1.4f),
             )
         }
         BallSkin.NEON -> {

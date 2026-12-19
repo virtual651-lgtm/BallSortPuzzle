@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,7 +58,18 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.example.ballsort.ui.components.GameBackdrop
+import com.example.ballsort.ui.components.RoyalGlossyButton
+import com.example.ballsort.ui.components.RoyalMedallionButton
+import com.example.ballsort.ui.components.RoyalModeCard
+import com.example.ballsort.ui.components.RoyalPillBadge
+import com.example.ballsort.ui.components.drawFourPointStar
 import com.example.ballsort.ui.theme.BallPalette
+import com.example.ballsort.ui.theme.EmeraldBorderBrushColors
+import com.example.ballsort.ui.theme.GoldBorderBrushColors
+import com.example.ballsort.ui.theme.RoyalBlueBorderColors
+import com.example.ballsort.ui.theme.RoyalRoseBorderColors
+import com.example.ballsort.ui.theme.RoyalTealBorderColors
+import com.example.ballsort.ui.theme.RoyalVioletBorderColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CalendarToday
@@ -158,81 +170,67 @@ fun MenuScreen(
                     .padding(innerPadding)
                     .padding(horizontal = 18.dp, vertical = 6.dp),
             ) {
-                // 1. ÜST BAR (Sol: Dairesel Ayarlar, Sağ: Kupa ve Yıldız Kapsülü)
+                // 1. ÜST BAR (Sol: 3D Ayarlar Madalyonu, Sağ: Altın & Kupa Kapsülleri)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    androidx.compose.material3.Surface(
+                    RoyalMedallionButton(
+                        icon = Icons.Default.Settings,
+                        label = null,
+                        isDark = isDark,
+                        topColor = if (isDark) Color(0xFF3A4491) else Color(0xFF66BB6A),
+                        bottomColor = if (isDark) Color(0xFF1D2359) else Color(0xFF2E7D32),
+                        lipColor = if (isDark) Color(0xFF0E1236) else Color(0xFF1B5E20),
+                        iconTint = if (isDark) Color(0xFFFFF3C4) else Color.White,
+                        ringColors = GoldBorderBrushColors,
+                        size = 42.dp,
+                        iconSize = 21.dp,
                         onClick = onOpenSettings,
-                        shape = CircleShape,
-                        color = if (isDark) Color(0xFF1E2352) else Color(0xFFC8E6C9),
-                        border = BorderStroke(
-                            1.5.dp,
-                            if (isDark) Color(0xFF3B4380) else Color(0xFFA5D6A7)
-                        ),
-                        modifier = Modifier.size(42.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = stringResource(R.string.menu_settings),
-                                tint = if (isDark) Color.White else Color(0xFF1B4332),
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                    }
+                    )
 
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        androidx.compose.material3.Surface(
-                            shape = RoundedCornerShape(22.dp),
-                            color = Color(0xFFFFB300).copy(alpha = 0.2f),
-                            border = BorderStroke(1.5.dp, Color(0xFFFFB300)),
-                            modifier = Modifier.height(40.dp),
+                        RoyalPillBadge(
+                            isDark = isDark,
+                            borderColors = GoldBorderBrushColors,
+                            backgroundColors = if (isDark) {
+                                listOf(Color(0xFF4A3106), Color(0xFF2A1B02))
+                            } else {
+                                listOf(Color(0xFFFFF8E1), Color(0xFFFFE082))
+                            },
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(text = "🪙", fontSize = 15.sp)
-                                Spacer(modifier = Modifier.width(4.dp))
+                                Spacer(modifier = Modifier.width(5.dp))
                                 Text(
                                     text = "${uiState.coins}",
                                     fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFFFB300),
+                                    fontWeight = FontWeight.Black,
+                                    color = if (isDark) Color(0xFFFFD54F) else Color(0xFF5D3A00),
                                 )
                             }
                         }
 
-                        androidx.compose.material3.Surface(
-                            shape = RoundedCornerShape(22.dp),
-                            color = if (isDark) Color(0xFF15193B) else Color(0xFFE8F5E9),
-                            border = BorderStroke(
-                                1.5.dp,
-                                if (isDark) Color(0xFF3B4380) else Color(0xFFA5D6A7)
-                            ),
-                            modifier = Modifier.height(40.dp),
+                        RoyalPillBadge(
+                            isDark = isDark,
+                            borderColors = if (isDark) RoyalBlueBorderColors else GoldBorderBrushColors,
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                            ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.EmojiEvents,
                                     contentDescription = null,
-                                    tint = Color(0xFFFFC107),
-                                    modifier = Modifier.size(22.dp),
+                                    tint = Color(0xFFFFB300),
+                                    modifier = Modifier.size(21.dp),
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(5.dp))
                                 Text(
                                     text = "${uiState.totalStars}",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Black,
                                     color = if (isDark) Color.White else Color(0xFF1B4332),
                                 )
                             }
@@ -240,269 +238,191 @@ fun MenuScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.weight(0.4f))
+                Spacer(modifier = Modifier.weight(0.35f))
 
-                // 2. HERO BÖLÜMÜ (3 Açılı Cam Tüp + Renkli Damlacıklar)
+                // 2. HERO BÖLÜMÜ (3 Parlak Cam Tüp + Sıçrayan Damlacıklar & Yıldızlar)
                 HeroTubesIllustration(isDark = isDark)
 
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-                // 3D "Renk Tüpleri" Başlığı
-                if (isDark) {
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "Renk ",
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontWeight = FontWeight.Black,
-                                fontSize = 30.sp,
-                                shadow = Shadow(
-                                    color = Color(0xFF070A1E),
-                                    offset = Offset(2f, 3f),
-                                    blurRadius = 5f
-                                )
-                            ),
-                            color = Color.White,
-                        )
-                        Text(
-                            text = "Tüpleri",
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontWeight = FontWeight.Black,
-                                fontSize = 30.sp,
-                                shadow = Shadow(
-                                    color = Color(0xFF8F5A00),
-                                    offset = Offset(2f, 3f),
-                                    blurRadius = 5f
-                                )
-                            ),
-                            color = Color(0xFFFFB300),
-                        )
-                    }
-                } else {
-                    Text(
-                        text = "Renk Tüpleri",
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontWeight = FontWeight.Black,
-                            fontSize = 30.sp,
-                            shadow = Shadow(
-                                color = Color(0xFF1B4332).copy(alpha = 0.30f),
-                                offset = Offset(2f, 3f),
-                                blurRadius = 4f
-                            )
-                        ),
-                        color = Color(0xFF1B4332),
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                // 3D "Renk Tüpleri" Logosu (Açılış ekranı tarzı konturlu + parlak)
+                RoyalLogoTitle(isDark = isDark)
 
-                Text(
-                    text = stringResource(R.string.menu_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontSize = 12.sp,
-                    color = if (isDark) Color(0xFFA6B0DE) else Color(0xFF2E7D32),
-                    textAlign = TextAlign.Center,
-                )
+                Spacer(modifier = Modifier.height(4.dp))
 
-                Spacer(modifier = Modifier.weight(0.6f))
-
-                // 3. BÜYÜK 3D "BAŞLA" BUTONU — Nefes alan nabız animasyonu
-                val pulseTransition = rememberInfiniteTransition(label = "playPulse")
-                val pulseScale by pulseTransition.animateFloat(
-                    initialValue = 1f,
-                    targetValue = 1.030f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(900, easing = FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse,
+                val currentPacing = com.example.ballsort.domain.model.PalaceTheme.getPacing(uiState.nextLevelId)
+                val badgeArtwork = com.example.ballsort.ui.theme.PalaceArtwork.introDrawableFor(currentPacing)
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = if (isDark) Color(0xFF281D0A).copy(alpha = 0.78f) else Color(0xFFFFF8E1).copy(alpha = 0.92f),
+                    border = BorderStroke(
+                        1.4.dp,
+                        Brush.linearGradient(GoldBorderBrushColors),
                     ),
-                    label = "playScale",
-                )
-                val playInteraction = remember { MutableInteractionSource() }
-                val isPlayPressed by playInteraction.collectIsPressedAsState()
-                val playPressScale by animateFloatAsState(
-                    targetValue = if (isPlayPressed) 0.96f else pulseScale,
-                    animationSpec = spring(dampingRatio = 0.55f),
-                    label = "playPress",
-                )
-
-                Button(
-                    onClick = { onPlayLevel(uiState.nextLevelId) },
-                    interactionSource = playInteraction,
-                    contentPadding = PaddingValues(0.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = Color.Transparent
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .scale(playPressScale),
                 ) {
-                    val btnGradient = if (isDark) {
-                        listOf(Color(0xFFFFC107), Color(0xFFFFA000))
-                    } else {
-                        listOf(Color(0xFF388E3C), Color(0xFF1B5E20))
-                    }
-                    val btnBorder = if (isDark) Color(0xFFFFD54F) else Color(0xFF81C784)
-
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                brush = Brush.verticalGradient(btnGradient),
-                                shape = RoundedCornerShape(28.dp),
-                            )
-                            .border(BorderStroke(2.dp, btnBorder), shape = RoundedCornerShape(28.dp)),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(start = 5.dp, end = 14.dp, top = 4.dp, bottom = 4.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(30.dp)
-                                    .background(Color.White.copy(alpha = 0.28f), CircleShape),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(22.dp),
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = if (uiState.hasInProgress) {
-                                    stringResource(R.string.menu_continue, uiState.nextLevelId)
-                                } else {
-                                    stringResource(R.string.menu_play_short)
-                                },
-                                color = Color.White,
-                                fontSize = 21.sp,
-                                fontWeight = FontWeight.Black,
-                            )
-                        }
+                        Image(
+                            painter = androidx.compose.ui.res.painterResource(id = badgeArtwork),
+                            contentDescription = currentPacing.bossTitle ?: currentPacing.eraName,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .border(1.2.dp, Brush.linearGradient(GoldBorderBrushColors), CircleShape),
+                        )
+                        Text(
+                            text = if (currentPacing.tier == com.example.ballsort.domain.model.LevelTier.BOSS && currentPacing.bossTitle != null) {
+                                "👑 ${currentPacing.eraName} • ${currentPacing.bossTitle}"
+                            } else {
+                                "${currentPacing.eraName} • Bölüm ${uiState.nextLevelId}"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 11.5.sp,
+                            color = if (isDark) Color(0xFFFFE082) else Color(0xFF5D3A00),
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
 
-                Spacer(modifier = Modifier.weight(0.6f))
+                Spacer(modifier = Modifier.weight(0.55f))
 
-                // 4. 3'LÜ DAİRESEL NAVİGASYON (Seviyeler, Başarılar, Tema)
+                // 3. BÜYÜK 3D KABARTMALI "BAŞLA" BUTONU (Shimmer + Nabız + Altın Çerçeve)
+                RoyalGlossyButton(
+                    text = if (uiState.hasInProgress) {
+                        stringResource(R.string.menu_continue, uiState.nextLevelId)
+                    } else {
+                        stringResource(R.string.menu_play_short)
+                    },
+                    onClick = { onPlayLevel(uiState.nextLevelId) },
+                    leadingIcon = Icons.Default.PlayArrow,
+                    height = 56.dp,
+                    cornerRadius = 30.dp,
+                    lipDepth = 6.dp,
+                    topColor = if (isDark) Color(0xFFFFDF5D) else Color(0xFF66BB6A),
+                    midColor = if (isDark) Color(0xFFFFB300) else Color(0xFF388E3C),
+                    bottomColor = if (isDark) Color(0xFFF57C00) else Color(0xFF1B5E20),
+                    lipColor = if (isDark) Color(0xFFA64B00) else Color(0xFF0E3E14),
+                    borderColors = GoldBorderBrushColors,
+                    contentColor = Color.White,
+                    textShadowColor = if (isDark) Color(0xFF6B3200) else Color(0xFF0A2E0F),
+                    pulseEnabled = true,
+                    modifier = Modifier.fillMaxWidth(0.94f),
+                )
+
+                Spacer(modifier = Modifier.weight(0.55f))
+
+                // 4. 3'LÜ 3D MADALYON NAVİGASYON (Seviyeler, Başarılar, Tema)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CircularMenuItem(
+                    RoyalMedallionButton(
                         icon = Icons.Default.Leaderboard,
                         label = stringResource(R.string.menu_levels),
                         isDark = isDark,
+                        topColor = Color(0xFF42A5F5),
+                        bottomColor = Color(0xFF1565C0),
+                        lipColor = Color(0xFF0D3C7D),
+                        ringColors = GoldBorderBrushColors,
+                        size = 56.dp,
+                        iconSize = 26.dp,
                         onClick = onOpenLevels,
                     )
-                    CircularMenuItem(
+                    RoyalMedallionButton(
                         icon = Icons.Default.EmojiEvents,
                         label = stringResource(R.string.menu_achievements_tab),
                         isDark = isDark,
+                        topColor = Color(0xFFFFD54F),
+                        bottomColor = Color(0xFFEF8F00),
+                        lipColor = Color(0xFF9C5400),
+                        iconTint = Color(0xFFFFFDE7),
+                        ringColors = GoldBorderBrushColors,
+                        size = 62.dp,
+                        iconSize = 30.dp,
                         onClick = { showAchievements = true },
                     )
-                    CircularMenuItem(
+                    RoyalMedallionButton(
                         icon = Icons.Default.Palette,
                         label = stringResource(R.string.menu_theme_tab),
                         isDark = isDark,
+                        topColor = Color(0xFFAB47BC),
+                        bottomColor = Color(0xFF6A1B9A),
+                        lipColor = Color(0xFF410D63),
+                        ringColors = GoldBorderBrushColors,
+                        size = 56.dp,
+                        iconSize = 26.dp,
                         onClick = onOpenSettings,
                     )
                 }
 
-                Spacer(modifier = Modifier.weight(0.6f))
+                Spacer(modifier = Modifier.weight(0.55f))
 
-                // 5. MOD VE EYLEM BUTONLARI (2x2 Düzen: Bot Düellosu & Wi-Fi Düello / Günlük & Nasıl Oynanır)
+                // 5. 2x2 RENKLİ 3D OYUN MODU KARTLARI
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    FilledTonalButton(
+                    RoyalModeCard(
+                        title = stringResource(R.string.menu_duel_bot),
+                        icon = Icons.Default.Bolt,
+                        topColor = Color(0xFFFF9800),
+                        bottomColor = Color(0xFFE65100),
+                        lipColor = Color(0xFF8C2D00),
+                        borderColors = GoldBorderBrushColors,
                         onClick = { showBotDifficultyDialog = true },
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                    ) {
-                        Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.menu_duel_bot),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
-                    FilledTonalButton(
+                        modifier = Modifier.weight(1f),
+                    )
+                    RoyalModeCard(
+                        title = stringResource(R.string.menu_duel_lan_short),
+                        icon = Icons.Default.Wifi,
+                        topColor = Color(0xFF29B6F6),
+                        bottomColor = Color(0xFF0277BD),
+                        lipColor = Color(0xFF014775),
+                        borderColors = RoyalBlueBorderColors,
                         onClick = { showLanLobby = true },
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                    ) {
-                        Icon(Icons.Default.Wifi, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.menu_duel_lan_short),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
+                        modifier = Modifier.weight(1f),
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    FilledTonalButton(
+                    RoyalModeCard(
+                        title = if (uiState.isDailyCompleted) {
+                            stringResource(R.string.menu_daily_done)
+                        } else {
+                            stringResource(R.string.menu_daily_challenge)
+                        },
+                        icon = Icons.Default.CalendarToday,
+                        topColor = if (uiState.isDailyCompleted) Color(0xFF66BB6A) else Color(0xFF26A69A),
+                        bottomColor = if (uiState.isDailyCompleted) Color(0xFF2E7D32) else Color(0xFF00695C),
+                        lipColor = if (uiState.isDailyCompleted) Color(0xFF164A1A) else Color(0xFF003D35),
+                        borderColors = if (uiState.isDailyCompleted) EmeraldBorderBrushColors else RoyalTealBorderColors,
                         onClick = { onPlayLevel(-1) },
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                    ) {
-                        Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = if (uiState.isDailyCompleted) stringResource(R.string.menu_daily_done)
-                                   else stringResource(R.string.menu_daily_challenge),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
-                    FilledTonalButton(
+                        modifier = Modifier.weight(1f),
+                    )
+                    RoyalModeCard(
+                        title = stringResource(R.string.menu_howto),
+                        icon = Icons.Default.Lightbulb,
+                        topColor = Color(0xFFEC407A),
+                        bottomColor = Color(0xFFAD1457),
+                        lipColor = Color(0xFF6E0A37),
+                        borderColors = RoyalRoseBorderColors,
                         onClick = onOpenHowTo,
-                        shape = RoundedCornerShape(16.dp),
-                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(42.dp),
-                    ) {
-                        Icon(Icons.Default.Lightbulb, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.menu_howto),
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
+                        modifier = Modifier.weight(1f),
+                    )
                 }
 
-                Spacer(modifier = Modifier.weight(0.3f))
+                Spacer(modifier = Modifier.weight(0.25f))
 
             uiState.updateInfo?.let { update ->
                 Spacer(modifier = Modifier.height(24.dp))
@@ -1042,76 +962,218 @@ private fun BotDifficultyDialog(
 }
 
 @Composable
+private fun RoyalLogoTitle(isDark: Boolean) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // "Renk" (Beyaz + Zümrüt gölge/kenarlık — açılış ekranı logosuyla uyumlu)
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = "Renk",
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.sp,
+                style = androidx.compose.ui.text.TextStyle(
+                    color = if (isDark) Color(0xFF0A4D23) else Color(0xFF145A2B),
+                    drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 10f,
+                        join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                    ),
+                    shadow = Shadow(
+                        color = Color.Black.copy(alpha = 0.45f),
+                        offset = Offset(0f, 6f),
+                        blurRadius = 8f,
+                    ),
+                ),
+            )
+            Text(
+                text = "Renk",
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.sp,
+                style = androidx.compose.ui.text.TextStyle(
+                    brush = Brush.verticalGradient(
+                        listOf(Color.White, Color(0xFFE8F5E9), Color(0xFFC8E6C9)),
+                    ),
+                ),
+            )
+        }
+
+        // "Tüpleri" (Altın/Kehribar 3D parlak başlık)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(top = 0.dp),
+        ) {
+            Text(
+                text = "Tüpleri",
+                fontSize = 38.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.8.sp,
+                style = androidx.compose.ui.text.TextStyle(
+                    color = Color(0xFF6B3200),
+                    drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 11f,
+                        join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                    ),
+                    shadow = Shadow(
+                        color = Color(0xFF3E1C00).copy(alpha = 0.55f),
+                        offset = Offset(0f, 6f),
+                        blurRadius = 10f,
+                    ),
+                ),
+            )
+            Text(
+                text = "Tüpleri",
+                fontSize = 38.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.8.sp,
+                style = androidx.compose.ui.text.TextStyle(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color(0xFFFFF59D),
+                            Color(0xFFFFCA28),
+                            Color(0xFFFF9800),
+                        ),
+                    ),
+                ),
+            )
+        }
+    }
+}
+
+@Composable
 private fun HeroTubesIllustration(isDark: Boolean) {
-    // Yavaş sallanma animasyonu — tüpler sürekli hafifçe ileri-geri döner
-    val swingTransition = rememberInfiniteTransition(label = "heroSwing")
-    val swingAngle by swingTransition.animateFloat(
-        initialValue = -3f,
-        targetValue = 3f,
+    val infiniteTransition = rememberInfiniteTransition(label = "heroShowcase")
+    val swingAngle by infiniteTransition.animateFloat(
+        initialValue = -2.8f,
+        targetValue = 2.8f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1800, easing = FastOutSlowInEasing),
+            animation = tween(2200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "swingAngle",
+    )
+    val sparklePulse by infiniteTransition.animateFloat(
+        initialValue = 0.65f,
+        targetValue = 1.15f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "sparklePulse",
     )
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .height(115.dp),
+            .height(172.dp),
     ) {
-        // Renkli Damlacıklar & Işık Parıltısı
+        // Arka plan ışıltı halesi, sıçrayan renkli damlacıklar ve 4 köşeli altın yıldızlar
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
             val cx = w / 2f
-            val cy = h / 2f
+            val cy = h * 0.56f
 
-            // Arka plan yumuşak aura
+            // Merkez sıcak aura
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        (if (isDark) Color(0xFF4F8DFF) else Color(0xFFA5D6A7)).copy(alpha = 0.25f),
+                        (if (isDark) Color(0xFFFFCA28) else Color(0xFFFFFFFF)).copy(alpha = if (isDark) 0.22f else 0.72f),
+                        (if (isDark) Color(0xFF4F8DFF) else Color(0xFFA5D6A7)).copy(alpha = 0.16f),
                         Color.Transparent,
                     ),
                     center = Offset(cx, cy),
-                    radius = w * 0.35f,
+                    radius = w * 0.42f,
                 ),
-                radius = w * 0.35f,
+                radius = w * 0.42f,
                 center = Offset(cx, cy),
             )
 
-            // Sıçrayan renkli damlacıklar (kırmızı, mavi, sarı, yeşil)
-            drawCircle(Color(0xFFE53935), radius = 5.dp.toPx(), center = Offset(cx - 75.dp.toPx(), cy - 25.dp.toPx()))
-            drawCircle(Color(0xFF1E88E5), radius = 4.5f.dp.toPx(), center = Offset(cx + 70.dp.toPx(), cy - 30.dp.toPx()))
-            drawCircle(Color(0xFFFDD835), radius = 5.5f.dp.toPx(), center = Offset(cx - 55.dp.toPx(), cy - 45.dp.toPx()))
-            drawCircle(Color(0xFF43A047), radius = 4.5f.dp.toPx(), center = Offset(cx + 60.dp.toPx(), cy - 10.dp.toPx()))
-            drawCircle(Color(0xFF00ACC1), radius = 3.5f.dp.toPx(), center = Offset(cx - 35.dp.toPx(), cy - 50.dp.toPx()))
-            drawCircle(Color(0xFFFB8C00), radius = 4.dp.toPx(), center = Offset(cx + 40.dp.toPx(), cy - 48.dp.toPx()))
+            // Alt kaide / mermer gölge elipsi
+            drawOval(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color.Black.copy(alpha = if (isDark) 0.42f else 0.18f),
+                        Color.Transparent,
+                    ),
+                    center = Offset(cx, h * 0.90f),
+                    radius = 105.dp.toPx(),
+                ),
+                topLeft = Offset(cx - 102.dp.toPx(), h * 0.83f),
+                size = androidx.compose.ui.geometry.Size(204.dp.toPx(), 24.dp.toPx()),
+            )
+
+            // Sıçrayan parlak damlacıklar (top/sıvı efektleri)
+            val droplets = listOf(
+                Triple(-84.dp.toPx(), -48.dp.toPx(), Pair(6.dp.toPx(), Color(0xFFE53935))),
+                Triple(-62.dp.toPx(), -68.dp.toPx(), Pair(5.dp.toPx(), Color(0xFFFDD835))),
+                Triple(-34.dp.toPx(), -76.dp.toPx(), Pair(4.5.dp.toPx(), Color(0xFFAB47BC))),
+                Triple(32.dp.toPx(), -74.dp.toPx(), Pair(5.dp.toPx(), Color(0xFF00ACC1))),
+                Triple(64.dp.toPx(), -62.dp.toPx(), Pair(6.dp.toPx(), Color(0xFF43A047))),
+                Triple(86.dp.toPx(), -38.dp.toPx(), Pair(5.dp.toPx(), Color(0xFF1E88E5))),
+                Triple(-96.dp.toPx(), -16.dp.toPx(), Pair(4.dp.toPx(), Color(0xFFFB8C00))),
+                Triple(94.dp.toPx(), -10.dp.toPx(), Pair(4.5.dp.toPx(), Color(0xFFEC407A))),
+            )
+            droplets.forEach { (dx, dy, meta) ->
+                val (rad, col) = meta
+                val pos = Offset(cx + dx, cy + dy)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.85f), col, col.copy(alpha = 0.7f)),
+                        center = Offset(pos.x - rad * 0.3f, pos.y - rad * 0.3f),
+                        radius = rad * 1.4f,
+                    ),
+                    radius = rad,
+                    center = pos,
+                )
+            }
+
+            // Parlayan 4 köşeli altın ve beyaz yıldızlar
+            drawFourPointStar(
+                center = Offset(cx + 22.dp.toPx(), cy - 72.dp.toPx()),
+                radius = 10.dp.toPx() * sparklePulse,
+                color = Color(0xFFFFE066),
+            )
+            drawFourPointStar(
+                center = Offset(cx - 52.dp.toPx(), cy - 52.dp.toPx()),
+                radius = 8.dp.toPx() * (2f - sparklePulse).coerceIn(0.6f, 1.2f),
+                color = Color.White.copy(alpha = 0.92f),
+            )
+            drawFourPointStar(
+                center = Offset(cx + 78.dp.toPx(), cy - 48.dp.toPx()),
+                radius = 7.dp.toPx() * sparklePulse,
+                color = Color(0xFFFFE066).copy(alpha = 0.9f),
+            )
+            drawFourPointStar(
+                center = Offset(cx - 88.dp.toPx(), cy - 30.dp.toPx()),
+                radius = 6.dp.toPx() * (2f - sparklePulse).coerceIn(0.6f, 1.2f),
+                color = Color(0xFFFFF59D),
+            )
         }
 
-        // 3 Açılı Cam Tüp — sallanma animasyonuyla
+        // 3 Parlak 3D Cam Tüp (Yelpaze düzeni)
         Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Bottom,
+            modifier = Modifier.padding(bottom = 18.dp),
         ) {
-            // Sol Tüp (-9 + swing derece eğik)
             CartoonTube(
-                rotation = -9f + swingAngle * 0.6f,
-                colors = listOf(Color(0xFFE53935), Color(0xFF1E88E5), Color(0xFFFDD835)),
+                rotation = -14f + swingAngle * 0.6f,
+                colors = listOf(Color(0xFFE53935), Color(0xFFEC407A), Color(0xFF1E88E5)),
+                glowColor = Color(0xFFE53935),
                 isDark = isDark,
             )
-            // Orta Tüp (swingin tersi)
             CartoonTube(
-                rotation = -swingAngle * 0.4f,
-                colors = listOf(Color(0xFF43A047), Color(0xFFE53935), Color(0xFF1E88E5)),
+                rotation = -swingAngle * 0.35f,
+                colors = listOf(Color(0xFFFDD835), Color(0xFF43A047), Color(0xFFE53935)),
+                glowColor = Color(0xFFFFCA28),
                 isDark = isDark,
+                height = 126.dp,
             )
-            // Sağ Tüp (+9 + swing derece eğik)
             CartoonTube(
-                rotation = 9f + swingAngle * 0.6f,
-                colors = listOf(Color(0xFFFDD835), Color(0xFF43A047), Color(0xFFFDD835)),
+                rotation = 14f + swingAngle * 0.6f,
+                colors = listOf(Color(0xFF1E88E5), Color(0xFFFDD835), Color(0xFF43A047)),
+                glowColor = Color(0xFF29B6F6),
                 isDark = isDark,
             )
         }
@@ -1122,112 +1184,156 @@ private fun HeroTubesIllustration(isDark: Boolean) {
 private fun CartoonTube(
     rotation: Float,
     colors: List<Color>,
+    glowColor: Color,
     isDark: Boolean,
+    height: Dp = 116.dp,
 ) {
-    val shape = RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp, bottomStart = 15.dp, bottomEnd = 15.dp)
+    val bodyShape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
+    val rimShape = RoundedCornerShape(8.dp)
 
-    Box(
-        contentAlignment = Alignment.BottomCenter,
-        modifier = Modifier
-            .rotate(rotation)
-            .width(32.dp)
-            .height(76.dp)
-            .clip(shape)
-            .background(
-                brush = Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = if (isDark) 0.18f else 0.45f),
-                        Color.White.copy(alpha = if (isDark) 0.06f else 0.18f),
-                    )
-                )
-            )
-            .border(
-                BorderStroke(
-                    1.5.dp,
-                    if (isDark) Color.White.copy(alpha = 0.55f) else Color(0xFF2E7D32).copy(alpha = 0.40f),
-                ),
-                shape = shape,
-            )
-            .padding(bottom = 5.dp),
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.rotate(rotation),
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        // Kalın parlak cam ağız bileziği
+        Box(
+            modifier = Modifier
+                .width(54.dp)
+                .height(10.dp)
+                .background(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.92f),
+                            Color(0xFFD6E9FF).copy(alpha = 0.72f),
+                            Color.White.copy(alpha = 0.45f),
+                        ),
+                    ),
+                    shape = rimShape,
+                )
+                .border(
+                    BorderStroke(1.2.dp, Color.White.copy(alpha = 0.85f)),
+                    shape = rimShape,
+                ),
+        )
+
+        // Cam tüp gövdesi
+        Box(
+            contentAlignment = Alignment.BottomCenter,
+            modifier = Modifier
+                .width(46.dp)
+                .height(height)
+                .clip(bodyShape)
+                .background(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            glowColor.copy(alpha = if (isDark) 0.24f else 0.16f),
+                            Color.White.copy(alpha = if (isDark) 0.14f else 0.36f),
+                            glowColor.copy(alpha = if (isDark) 0.28f else 0.22f),
+                        ),
+                    ),
+                )
+                .border(
+                    BorderStroke(
+                        width = 2.dp,
+                        brush = Brush.linearGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.92f),
+                                Color(0xFFB3E5FC).copy(alpha = 0.55f),
+                                Color.White.copy(alpha = 0.78f),
+                            ),
+                        ),
+                    ),
+                    shape = bodyShape,
+                )
+                .padding(bottom = 6.dp),
         ) {
-            colors.forEach { ballColor ->
-                GlossyBall(ballColor = ballColor, size = 21.dp)
+            // İçerideki 3D parlak toplar
+            Column(
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                colors.forEach { ballColor ->
+                    GlossyBall(ballColor = ballColor, size = 31.dp)
+                }
             }
+
+            // Sol dikey cam yansıma şeridi
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 5.dp, top = 8.dp, bottom = 14.dp)
+                    .width(5.dp)
+                    .fillMaxHeight()
+                    .background(
+                        brush = Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.65f),
+                                Color.White.copy(alpha = 0.12f),
+                                Color.White.copy(alpha = 0.35f),
+                            ),
+                        ),
+                        shape = RoundedCornerShape(4.dp),
+                    ),
+            )
+
+            // Sağ ince parıltı çizgisi
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 5.dp, top = 16.dp, bottom = 22.dp)
+                    .width(2.5.dp)
+                    .fillMaxHeight()
+                    .background(
+                        Color.White.copy(alpha = 0.32f),
+                        shape = RoundedCornerShape(2.dp),
+                    ),
+            )
         }
     }
 }
 
 @Composable
 private fun GlossyBall(ballColor: Color, size: Dp) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .background(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.85f),
-                        ballColor,
-                        ballColor.copy(alpha = 0.85f),
-                        Color.Black.copy(alpha = 0.45f),
-                    ),
-                    center = Offset(16f, 16f),
-                    radius = 28f,
+    Canvas(modifier = Modifier.size(size)) {
+        val r = this.size.minDimension / 2f
+        val center = Offset(r, r)
+
+        // Ana 3D küre gradyanı
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.92f),
+                    ballColor,
+                    ballColor,
+                    Color.Black.copy(alpha = 0.52f),
                 ),
-                shape = CircleShape,
-            )
-            .border(0.5.dp, Color.White.copy(alpha = 0.4f), CircleShape),
-    )
-}
-
-@Composable
-private fun CircularMenuItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    isDark: Boolean,
-    onClick: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.88f else 1f,
-        animationSpec = spring(dampingRatio = 0.52f),
-        label = "menuItemScale_$label",
-    )
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.scale(scale),
-    ) {
-        androidx.compose.material3.Surface(
-            onClick = onClick,
-            interactionSource = interactionSource,
-            shape = CircleShape,
-            color = if (isDark) Color(0xFF1D2254) else Color(0xFFC8E6C9),
-            border = BorderStroke(
-                1.5.dp,
-                if (isDark) Color(0xFF3B4380) else Color(0xFFA5D6A7),
+                center = Offset(r * 0.68f, r * 0.62f),
+                radius = r * 1.38f,
             ),
-            modifier = Modifier.size(50.dp),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = if (isDark) Color(0xFFFFC107) else Color(0xFF1B4332),
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-        }
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            color = if (isDark) Color(0xFFA6B0DE) else Color(0xFF1B4332),
+            radius = r,
+            center = center,
+        )
+
+        // Üst sol keskin parlaklık (specular highlight)
+        drawOval(
+            color = Color.White.copy(alpha = 0.72f),
+            topLeft = Offset(r * 0.42f, r * 0.24f),
+            size = androidx.compose.ui.geometry.Size(r * 0.56f, r * 0.30f),
+        )
+
+        // Alt iç yansıma (bounce light)
+        drawCircle(
+            color = Color.White.copy(alpha = 0.22f),
+            radius = r * 0.28f,
+            center = Offset(r * 1.25f, r * 1.38f),
+        )
+
+        // İnce kenar ışığı
+        drawCircle(
+            color = Color.White.copy(alpha = 0.45f),
+            radius = r - 0.8f,
+            center = center,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.4f),
         )
     }
 }

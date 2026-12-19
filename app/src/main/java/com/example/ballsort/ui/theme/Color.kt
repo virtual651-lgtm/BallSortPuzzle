@@ -68,3 +68,46 @@ val RoyalLightCard = Color(0xFFE8F5E9)
 val RoyalLightButton = Color(0xFF2E7D32)
 val RoyalLightEmeraldText = Color(0xFF1B4332)
 
+// Açılış ekranıyla uyumlu metalik çerçeve & 3D buton paletleri
+val GoldBorderBrushColors = listOf(
+    Color(0xFFFFF3C4),
+    Color(0xFFFFCA28),
+    Color(0xFFFF9800),
+    Color(0xFFFFE082),
+)
+
+val EmeraldBorderBrushColors = listOf(
+    Color(0xFFC8E6C9),
+    Color(0xFF66BB6A),
+    Color(0xFF2E7D32),
+    Color(0xFFA5D6A7),
+)
+
+val RoyalBlueBorderColors = listOf(
+    Color(0xFFBBDEFB),
+    Color(0xFF42A5F5),
+    Color(0xFF1565C0),
+    Color(0xFF90CAF9),
+)
+
+val RoyalVioletBorderColors = listOf(
+    Color(0xFFE1BEE7),
+    Color(0xFFAB47BC),
+    Color(0xFF6A1B9A),
+    Color(0xFFCE93D8),
+)
+
+val RoyalTealBorderColors = listOf(
+    Color(0xFFB2DFDB),
+    Color(0xFF26A69A),
+    Color(0xFF00695C),
+    Color(0xFF80CBC4),
+)
+
+val RoyalRoseBorderColors = listOf(
+    Color(0xFFFFCDD2),
+    Color(0xFFEF5350),
+    Color(0xFFC62828),
+    Color(0xFFEF9A9A),
+)
+

@@ -22,41 +22,40 @@ object DifficultyCurve {
         val capacity = 4
         val emptyTubes = 2
 
-        // Renk sayısı eğrisi (kademeli ve tatmin edici artış)
+        // Renk sayısı eğrisi (kademeli artış)
         val baseColors = when {
-            safeId <= 3 -> 3
-            safeId <= 8 -> 4
-            safeId <= 15 -> 5
-            safeId <= 25 -> 6
-            safeId <= 45 -> 7
-            safeId <= 70 -> 8
-            safeId <= 100 -> 9
-            safeId <= 150 -> 10
-            safeId <= 200 -> 11
-            else -> 12 // 200+ bölümlerde en fazla 12 renk (14 tüp)
+            safeId <= 4 -> 3
+            safeId <= 10 -> 4
+            safeId <= 20 -> 5
+            safeId <= 35 -> 6
+            safeId <= 55 -> 7
+            safeId <= 80 -> 8
+            safeId <= 120 -> 9
+            safeId <= 170 -> 10
+            else -> 11 // 170+ bölümlerde taban 11 renk (+1 / +2 ile en fazla 12 renk)
         }
 
-        // Pacing'e göre hafif taktiksel ayarlamalar
+        // Her 10 bölümlük döngüde belirgin zorluk sıçraması (1. döngüden itibaren aktif)
         val colors = when (pacing.tier) {
             LevelTier.NORMAL -> baseColors
-            LevelTier.HARD -> minOf(12, baseColors + if (safeId > 15) 1 else 0)
-            LevelTier.SUPER_HARD -> minOf(12, baseColors + if (safeId > 10) 1 else 0)
-            LevelTier.BOSS -> baseColors // Boss düellolarında adil ve dengeli tahta
+            LevelTier.HARD -> minOf(12, baseColors + 1)
+            LevelTier.SUPER_HARD -> minOf(12, baseColors + 2)
+            LevelTier.BOSS -> minOf(12, baseColors + 2)
         }
 
         val shuffleMultiplier = when (pacing.tier) {
             LevelTier.NORMAL -> 5
-            LevelTier.HARD -> 7
-            LevelTier.SUPER_HARD -> 8
-            LevelTier.BOSS -> 6
+            LevelTier.HARD -> 9
+            LevelTier.SUPER_HARD -> 12
+            LevelTier.BOSS -> 11
         }
 
         val shuffleMoves = 25 + colors * capacity * shuffleMultiplier
         val minSolutionMoves = when (pacing.tier) {
-            LevelTier.NORMAL -> (colors * capacity * 0.4).toInt()
-            LevelTier.HARD -> (colors * capacity * 0.55).toInt()
-            LevelTier.SUPER_HARD -> (colors * capacity * 0.65).toInt()
-            LevelTier.BOSS -> (colors * capacity * 0.5).toInt()
+            LevelTier.NORMAL -> (colors * capacity * 0.40).toInt()
+            LevelTier.HARD -> (colors * capacity * 0.62).toInt()
+            LevelTier.SUPER_HARD -> (colors * capacity * 0.78).toInt()
+            LevelTier.BOSS -> (colors * capacity * 0.72).toInt()
         }
 
         return LevelConfig(

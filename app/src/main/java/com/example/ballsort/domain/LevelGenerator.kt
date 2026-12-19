@@ -29,13 +29,22 @@ object LevelGenerator {
                         tube.size == config.capacity && tube.distinct().size == 1
                     }
                     val frag = fragmentationScore(tubes)
+                    val maxPossibleFrag = (config.colorCount * (config.capacity - 1)).coerceAtLeast(1)
+                    val minRequiredFragRatio = if (config.minSolutionMoves >= config.colorCount * config.capacity * 0.65f) {
+                        0.78f // Süper Zor / Boss: renkler maksimum dağınık olsun
+                    } else if (config.minSolutionMoves >= config.colorCount * config.capacity * 0.55f) {
+                        0.68f // Zor: belirgin renk karışıklığı
+                    } else {
+                        0.45f // Normal: rahat başlangıç
+                    }
+                    val hasGoodFragmentation = frag >= (maxPossibleFrag * minRequiredFragRatio).toInt()
 
                     // İdeal kriterler sağlandıysa anında döndür
-                    if (!hasUniformFullTube && solution.size >= config.minSolutionMoves) {
+                    if (!hasUniformFullTube && solution.size >= config.minSolutionMoves && hasGoodFragmentation) {
                         return tubes
                     }
 
-                    val score = solution.size * 2 + frag
+                    val score = solution.size * 2 + frag * 2
                     if (score > bestScore) {
                         bestScore = score
                         bestSolvable = tubes

@@ -7,6 +7,7 @@ package com.example.ballsort.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,9 +31,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +45,8 @@ import com.example.ballsort.R
 import com.example.ballsort.domain.model.BotDifficulty
 import com.example.ballsort.domain.model.LevelPacing
 import com.example.ballsort.domain.model.LevelTier
+import com.example.ballsort.ui.theme.GoldBorderBrushColors
+import com.example.ballsort.ui.theme.RoyalBlueBorderColors
 import com.example.ballsort.util.formatDuration
 
 @Composable
@@ -94,23 +101,20 @@ fun GameTopBar(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-                // Sol: Dairesel Geri Butonu
-                Surface(
+                // Sol: 3D Geri Madalyonu
+                RoyalMedallionButton(
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    label = null,
+                    isDark = isDark,
+                    topColor = if (isDark) Color(0xFF3A4491) else Color(0xFF66BB6A),
+                    bottomColor = if (isDark) Color(0xFF1D2359) else Color(0xFF2E7D32),
+                    lipColor = if (isDark) Color(0xFF0E1236) else Color(0xFF1B5E20),
+                    iconTint = if (isDark) Color(0xFFFFF3C4) else Color.White,
+                    ringColors = GoldBorderBrushColors,
+                    size = 44.dp,
+                    iconSize = 22.dp,
                     onClick = onBackClick,
-                    shape = CircleShape,
-                    color = circleBg,
-                    border = circleBorder,
-                    modifier = Modifier.size(46.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            tint = primaryText,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                }
+                )
 
                 // Orta: Saray Adı, Seviye Başlığı ve Pacing Rozeti
                 Column(
@@ -121,11 +125,11 @@ fun GameTopBar(
                         Text(
                             text = pacing.eraName,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 10.5.sp,
                                 letterSpacing = 1.sp,
                             ),
-                            color = primaryText.copy(alpha = 0.75f),
+                            color = if (isDark) Color(0xFFFFE082).copy(alpha = 0.85f) else Color(0xFF2E7D32),
                         )
                     }
 
@@ -141,9 +145,14 @@ fun GameTopBar(
                                 isDaily -> stringResource(R.string.daily_level_title)
                                 else -> stringResource(R.string.level_title, levelId)
                             },
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 19.sp,
+                            style = TextStyle(
+                                fontWeight = FontWeight.Black,
+                                fontSize = 20.sp,
+                                shadow = Shadow(
+                                    color = if (isDark) Color.Black.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.8f),
+                                    offset = Offset(0f, 2f),
+                                    blurRadius = 4f,
+                                ),
                             ),
                             color = primaryText,
                         )
@@ -151,14 +160,20 @@ fun GameTopBar(
                         if (tierLabel != null) {
                             Box(
                                 modifier = Modifier
-                                    .background(tierColor, RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                                    .background(
+                                        brush = Brush.verticalGradient(
+                                            listOf(tierColor.copy(alpha = 0.95f), tierColor),
+                                        ),
+                                        shape = RoundedCornerShape(8.dp),
+                                    )
+                                    .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 7.dp, vertical = 2.dp),
                             ) {
                                 Text(
                                     text = tierLabel,
                                     color = Color.White,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 9.5.sp,
+                                    fontWeight = FontWeight.Black,
                                 )
                             }
                         }
@@ -166,62 +181,73 @@ fun GameTopBar(
 
                     // 3 Hedef Yıldız
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         repeat(3) {
                             Icon(
                                 imageVector = Icons.Default.Star,
                                 contentDescription = null,
-                                tint = Color(0xFFFFC107).copy(alpha = 0.9f),
+                                tint = Color(0xFFFFC107),
                                 modifier = Modifier.size(16.dp),
                             )
                         }
                     }
                 }
 
-                // Sağ: Altın Kapsülü + Hamle/Süre Sayaçları
+                // Sağ: Altın Kapsülü + Hamle Sayacı
                 Column(
                     horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    // Altın Kapsülü
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFFFFC107).copy(alpha = 0.2f),
-                        border = BorderStroke(1.dp, Color(0xFFFFC107)),
-                        modifier = Modifier.height(26.dp),
+                    RoyalPillBadge(
+                        isDark = isDark,
+                        borderColors = GoldBorderBrushColors,
+                        backgroundColors = if (isDark) {
+                            listOf(Color(0xFF4A3106), Color(0xFF2A1B02))
+                        } else {
+                            listOf(Color(0xFFFFF8E1), Color(0xFFFFE082))
+                        },
+                        modifier = Modifier.height(28.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(horizontal = 8.dp),
                         ) {
                             Text(text = "🪙", fontSize = 12.sp)
                             Text(
                                 text = "$coins",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = primaryText,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 12.sp,
+                                ),
+                                color = if (isDark) Color(0xFFFFD54F) else Color(0xFF5D3A00),
                             )
                         }
                     }
 
-                    // Hamle Sayaç Kapsülü (Zaman kısıtlaması yok, saf bulmaca keyfi)
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = circleBg,
-                        border = circleBorder,
-                        modifier = Modifier.height(30.dp),
+                    RoyalPillBadge(
+                        isDark = isDark,
+                        borderColors = if (maxMoves != null && (maxMoves - moves) <= 3) {
+                            listOf(Color(0xFFFFCDD2), Color(0xFFEF5350), Color(0xFFC62828))
+                        } else if (isDark) {
+                            RoyalBlueBorderColors
+                        } else {
+                            GoldBorderBrushColors
+                        },
+                        modifier = Modifier.height(28.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         ) {
                             Text(text = "🎯", fontSize = 11.sp)
                             Text(
                                 text = "$moves",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 12.sp,
+                                ),
                                 color = if (maxMoves != null && (maxMoves - moves) <= 3) MaterialTheme.colorScheme.error else primaryText,
                             )
                         }

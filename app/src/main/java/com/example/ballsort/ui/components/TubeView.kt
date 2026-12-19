@@ -331,52 +331,78 @@ fun TubeView(
             }
         }
 
+        // Kalın parlak cam ağız bileziği (rim)
+        Box(
+            modifier = Modifier
+                .width(tubeWidth + 7.dp)
+                .height(8.dp)
+                .background(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = if (isDark) 0.78f else 0.92f),
+                            borderColor.copy(alpha = 0.65f),
+                            Color.White.copy(alpha = 0.35f),
+                        ),
+                    ),
+                    shape = RoundedCornerShape(6.dp),
+                )
+                .border(
+                    width = 1.dp,
+                    color = Color.White.copy(alpha = 0.80f),
+                    shape = RoundedCornerShape(6.dp),
+                ),
+        )
+
         // Tüp gövdesi
         Box(
             contentAlignment = Alignment.BottomCenter,
             modifier = Modifier
                 .width(tubeWidth)
                 .height(tubeInnerHeight)
-                .background(color = tubeBgColor, shape = tubeShape)
+                .background(
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            tubeBgColor.copy(alpha = (tubeBgColor.alpha * 1.15f).coerceAtMost(0.95f)),
+                            Color.White.copy(alpha = if (isDark) 0.08f else 0.24f),
+                            tubeBgColor.copy(alpha = (tubeBgColor.alpha * 1.25f).coerceAtMost(0.95f)),
+                        ),
+                    ),
+                    shape = tubeShape,
+                )
                 .border(
-                    width = if (isSelected || isHintSource || isHintTarget || isCompleted) 2.5.dp else 1.5.dp,
+                    width = if (isSelected || isHintSource || isHintTarget || isCompleted) 2.5.dp else 1.8.dp,
                     color = borderColor,
                     shape = tubeShape,
                 ),
         ) {
-            // Üst cam ağızlık (rim) parlaması
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(
-                                borderColor.copy(alpha = 0.35f),
-                                Color.White.copy(alpha = 0.45f),
-                                borderColor.copy(alpha = 0.35f),
-                            ),
-                        ),
-                        shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
-                    ),
-            )
-
-            // Sol kenar dikey cam yansıması
+            // Sol kenar geniş dikey cam yansıması
             Box(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
-                    .padding(start = 5.dp, top = 12.dp, bottom = 16.dp)
-                    .width(3.dp)
+                    .padding(start = 5.dp, top = 10.dp, bottom = 18.dp)
+                    .width(4.dp)
                     .fillMaxHeight()
                     .background(
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = 0.55f),
-                                Color.White.copy(alpha = 0.18f),
-                                Color.Transparent,
+                                Color.White.copy(alpha = 0.62f),
+                                Color.White.copy(alpha = 0.16f),
+                                Color.White.copy(alpha = 0.28f),
                             ),
                         ),
+                        shape = CircleShape,
+                    ),
+            )
+
+            // Sağ kenar ince parıltı çizgisi
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 5.dp, top = 16.dp, bottom = 24.dp)
+                    .width(2.dp)
+                    .fillMaxHeight()
+                    .background(
+                        color = Color.White.copy(alpha = 0.30f),
                         shape = CircleShape,
                     ),
             )

@@ -51,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
@@ -68,6 +69,7 @@ import com.example.ballsort.R
 import com.example.ballsort.domain.model.BotDifficulty
 import com.example.ballsort.domain.model.LevelPacing
 import com.example.ballsort.domain.model.LevelTier
+import com.example.ballsort.ui.theme.GoldBorderBrushColors
 import com.example.ballsort.util.formatDuration
 import kotlinx.coroutines.delay
 
@@ -152,8 +154,8 @@ fun WinDialog(
                     containerColor = if (isDark) Color(0xFF1B204A) else Color(0xFFFFFFFF),
                 ),
                 border = BorderStroke(
-                    width = 2.dp,
-                    color = if (isDark) Color(0xFF4C579E) else Color(0xFFA5D6A7),
+                    width = 2.8.dp,
+                    brush = Brush.linearGradient(GoldBorderBrushColors),
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 16.dp),
                 modifier = Modifier
@@ -168,6 +170,31 @@ fun WinDialog(
                         .padding(horizontal = 20.dp, vertical = 24.dp),
                 ) {
                     Spacer(modifier = Modifier.height(10.dp))
+
+                    // Boss Zaferinde Yenilen Hükümdar Portresi
+                    if (pacing?.tier == LevelTier.BOSS) {
+                        val bossArt = com.example.ballsort.ui.theme.PalaceArtwork.bossDrawableFor(pacing)
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(86.dp)
+                                .border(
+                                    BorderStroke(3.dp, Brush.linearGradient(GoldBorderBrushColors)),
+                                    CircleShape,
+                                )
+                                .padding(3.dp),
+                        ) {
+                            androidx.compose.foundation.Image(
+                                painter = androidx.compose.ui.res.painterResource(id = bossArt),
+                                contentDescription = pacing.bossTitle,
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(80.dp)
+                                    .clip(CircleShape),
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
 
                     // Alt Başlık / Seviye Bilgisi
                     val subtitleText = when {
@@ -242,7 +269,7 @@ fun WinDialog(
                                 )
                                 Spacer(modifier = Modifier.height(3.dp))
                                 Text(
-                                    text = "+150 Altın  •  +1 Ek Tüp  •  +1 Takas  •  +2 Geri Alma",
+                                    text = "+100 Altın  •  +1 Ek Tüp  •  +1 Takas  •  +1 Geri Alma",
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                     color = if (isDark) Color.White else Color(0xFF4A148C),
                                 )
@@ -273,37 +300,27 @@ fun WinDialog(
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    // Birincil Büyük Eylem Butonu
+                    // Birincil Büyük 3D Eylem Butonu
                     if (isLanDuel) {
-                        // Wi-Fi Düellosunda Kesintisiz Rövanş Butonu
                         val rematchLabel = when {
                             rematchRequestedByOpponent -> "Rövanşı Kabul Et ⚔️"
                             rematchRequestedByMe -> "Rövanş Bekleniyor… ⏳"
                             else -> "Rövanş İste ⚔️"
                         }
-                        Button(
+                        RoyalGlossyButton(
+                            text = rematchLabel,
                             onClick = onRematch,
-                            shape = RoundedCornerShape(22.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                            contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                                .background(
-                                    brush = Brush.verticalGradient(
-                                        listOf(Color(0xFFE65100), Color(0xFFBF360C))
-                                    ),
-                                    shape = RoundedCornerShape(22.dp),
-                                )
-                                .border(1.5.dp, Color(0xFFFFB74D), RoundedCornerShape(22.dp)),
-                        ) {
-                            Text(
-                                text = rematchLabel,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                            )
-                        }
+                            height = 52.dp,
+                            cornerRadius = 26.dp,
+                            lipDepth = 5.dp,
+                            topColor = Color(0xFFFFB74D),
+                            midColor = Color(0xFFE65100),
+                            bottomColor = Color(0xFFBF360C),
+                            lipColor = Color(0xFF7A2200),
+                            borderColors = GoldBorderBrushColors,
+                            pulseEnabled = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     } else {
                         val primaryAction = if (isDuel || !isDaily) onNextLevel else onMenu
                         val primaryLabel = when {
@@ -312,44 +329,21 @@ fun WinDialog(
                             else -> stringResource(R.string.win_menu)
                         }
 
-                        Button(
+                        RoyalGlossyButton(
+                            text = primaryLabel,
                             onClick = primaryAction,
-                            shape = RoundedCornerShape(22.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                            contentPadding = PaddingValues(0.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                                .background(
-                                    brush = Brush.verticalGradient(
-                                        listOf(Color(0xFF43A047), Color(0xFF2E7D32))
-                                    ),
-                                    shape = RoundedCornerShape(22.dp),
-                                )
-                                .border(1.5.dp, Color(0xFF81C784), RoundedCornerShape(22.dp)),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.PlayArrow,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = primaryLabel,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    letterSpacing = 0.5.sp,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                )
-                            }
-                        }
+                            leadingIcon = Icons.Filled.PlayArrow,
+                            height = 52.dp,
+                            cornerRadius = 26.dp,
+                            lipDepth = 5.dp,
+                            topColor = Color(0xFF66BB6A),
+                            midColor = Color(0xFF388E3C),
+                            bottomColor = Color(0xFF1B5E20),
+                            lipColor = Color(0xFF0E3E14),
+                            borderColors = GoldBorderBrushColors,
+                            pulseEnabled = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))

@@ -61,6 +61,7 @@ import com.example.ballsort.ui.components.FlyingBallOverlay
 import com.example.ballsort.ui.components.GameBackdrop
 import com.example.ballsort.ui.components.GameBottomBar
 import com.example.ballsort.ui.components.GameTopBar
+import com.example.ballsort.ui.components.LevelIntroOverlay
 import com.example.ballsort.ui.components.StuckDialog
 import com.example.ballsort.ui.components.TubeView
 import com.example.ballsort.ui.components.WinDialog
@@ -386,6 +387,13 @@ fun GameScreenContent(
 
             CoinFlyOverlay(visible = uiState.status == GameStatus.Won && uiState.earnedCoins > 0)
             ConfettiOverlay(visible = uiState.status == GameStatus.Won)
+            LevelIntroOverlay(
+                levelId = uiState.levelId,
+                pacing = uiState.pacing,
+                isDaily = uiState.isDaily,
+                isDuel = uiState.isDuel || uiState.isLanDuel,
+                isVisible = !uiState.isLoading && uiState.status == GameStatus.Playing && uiState.moves == 0,
+            )
         }
         }
     }

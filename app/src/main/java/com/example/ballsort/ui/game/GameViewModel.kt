@@ -16,6 +16,7 @@ import com.example.ballsort.data.Settings
 import com.example.ballsort.data.SettingsRepository
 import com.example.ballsort.di.DefaultDispatcher
 import com.example.ballsort.domain.DifficultyCurve
+import com.example.ballsort.domain.GameEconomy
 import com.example.ballsort.domain.GameLogic
 import com.example.ballsort.domain.LevelGenerator
 import com.example.ballsort.domain.Solver
@@ -66,7 +67,7 @@ class GameViewModel @Inject constructor(
     private val history = mutableListOf<Move>()
     private var hintsUsed: Int = 0
     private var extraTubeUsed: Boolean = false
-    private var freeUndos: Int = 3
+    private var freeUndos: Int = GameEconomy.FREE_UNDOS_PER_LEVEL
     private var transferSeq = 0L
     private var shakeSeq = 0L
     private var timerJob: Job? = null
@@ -93,7 +94,7 @@ class GameViewModel @Inject constructor(
                         extraTubeTokens = save.extraTubeTokens,
                         undoTokens = save.undoTokens,
                         swapTokens = save.swapTokens,
-                        extraTubeAvailable = !extraTubeUsed && (save.extraTubeTokens > 0 || save.coins >= 80),
+                        extraTubeAvailable = !extraTubeUsed && (save.extraTubeTokens > 0 || save.coins >= GameEconomy.EXTRA_TUBE_COST),
                     )
                 }
             }
@@ -232,7 +233,7 @@ class GameViewModel @Inject constructor(
                     extraTubeTokens = save.extraTubeTokens,
                     undoTokens = save.undoTokens,
                     swapTokens = save.swapTokens,
-                    extraTubeAvailable = !extraTubeUsed && (save.extraTubeTokens > 0 || save.coins >= 80),
+                    extraTubeAvailable = !extraTubeUsed && (save.extraTubeTokens > 0 || save.coins >= GameEconomy.EXTRA_TUBE_COST),
                     status = resumedStatus,
                     isLoading = false,
                     colorBlind = currentSettings.colorBlind,
@@ -262,7 +263,7 @@ class GameViewModel @Inject constructor(
                 }
                 hintsUsed = 0
                 extraTubeUsed = false
-                freeUndos = 3
+                freeUndos = GameEconomy.FREE_UNDOS_PER_LEVEL
 
                 _uiState.value = GameUiState(
                     levelId = levelId,
@@ -286,7 +287,7 @@ class GameViewModel @Inject constructor(
                     extraTubeTokens = save.extraTubeTokens,
                     undoTokens = save.undoTokens,
                     swapTokens = save.swapTokens,
-                    extraTubeAvailable = save.extraTubeTokens > 0 || save.coins >= 80,
+                    extraTubeAvailable = save.extraTubeTokens > 0 || save.coins >= GameEconomy.EXTRA_TUBE_COST,
                     status = GameStatus.Playing,
                     isLoading = false,
                     colorBlind = currentSettings.colorBlind,
@@ -474,7 +475,7 @@ class GameViewModel @Inject constructor(
         if (state.isLoading || state.isAnimating || state.status != GameStatus.Playing) return
 
         if (!state.isSwapMode) {
-            val canSwap = state.swapTokens > 0 || state.coins >= 50
+            val canSwap = state.swapTokens > 0 || state.coins >= GameEconomy.SWAP_COST
             if (!canSwap) {
                 shakeSeq++
                 _uiState.update {
@@ -549,8 +550,8 @@ class GameViewModel @Inject constructor(
         viewModelScope.launch {
             val paid = if (state.swapTokens > 0) {
                 progressRepository.useSwapToken()
-            } else if (state.coins >= 50) {
-                progressRepository.spendCoins(50)
+            } else if (state.coins >= GameEconomy.SWAP_COST) {
+                progressRepository.spendCoins(GameEconomy.SWAP_COST)
             } else {
                 false
             }
@@ -696,8 +697,8 @@ class GameViewModel @Inject constructor(
                 state.undoTokens > 0 -> {
                     progressRepository.useUndoToken()
                 }
-                state.coins >= 20 -> {
-                    progressRepository.spendCoins(20)
+                state.coins >= GameEconomy.UNDO_COST -> {
+                    progressRepository.spendCoins(GameEconomy.UNDO_COST)
                 }
                 else -> false
             }
@@ -746,7 +747,7 @@ class GameViewModel @Inject constructor(
         viewModelScope.launch {
             val success = when {
                 state.extraTubeTokens > 0 -> progressRepository.useExtraTubeToken()
-                state.coins >= 80 -> progressRepository.spendCoins(80)
+                state.coins >= GameEconomy.EXTRA_TUBE_COST -> progressRepository.spendCoins(GameEconomy.EXTRA_TUBE_COST)
                 else -> false
             }
 
@@ -784,6 +785,18 @@ class GameViewModel @Inject constructor(
         if (state.status != GameStatus.Playing) return
 
         viewModelScope.launch {
+            val paid = progressRepository.spendCoins(GameEconomy.HINT_COST)
+            if (!paid) {
+                shakeSeq++
+                _uiState.update {
+                    it.copy(
+                        invalidShakeTube = 0,
+                        invalidShakeToken = shakeSeq,
+                    )
+                }
+                _effects.tryEmit(GameEffect.InvalidMove)
+                return@launch
+            }
             _uiState.update { it.copy(isSolvingHint = true) }
             val move = Solver.hint(
                 tubes = state.tubes,

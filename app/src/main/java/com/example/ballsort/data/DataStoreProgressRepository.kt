@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.ballsort.domain.GameEconomy
 import com.example.ballsort.domain.model.LevelTier
 import com.example.ballsort.domain.model.PalaceTheme
 import kotlinx.coroutines.flow.Flow
@@ -72,18 +73,14 @@ class DataStoreProgressRepository @Inject constructor(
 
             // Pacing ve Seviye Ödülü Hesaplama
             val pacing = PalaceTheme.getPacing(levelId)
-            val baseReward = when (result.stars) {
-                3 -> 30
-                2 -> 20
-                else -> 10
-            }
+            val baseReward = GameEconomy.baseRewardForStars(result.stars)
             val levelCoins = baseReward * pacing.coinMultiplier
 
             // Boss seviyelerinde ekstra Hazine Sandığı ödülü
             val isBoss = pacing.tier == LevelTier.BOSS
-            val chestCoins = if (isBoss && prev == null) 150 else 0
+            val chestCoins = if (isBoss && prev == null) GameEconomy.BOSS_CHEST_COINS else 0
             val chestTubeTokens = if (isBoss && prev == null) 1 else 0
-            val chestUndoTokens = if (isBoss && prev == null) 2 else 0
+            val chestUndoTokens = if (isBoss && prev == null) 1 else 0
             val chestSwapTokens = if (isBoss && prev == null) 1 else 0
 
             val nextUnlocked = maxOf(current.unlockedLevel, levelId + 1)
@@ -111,7 +108,7 @@ class DataStoreProgressRepository @Inject constructor(
                 current.lastCompletedDailyEpochDay == epochDay - 1L -> current.dailyStreak + 1
                 else -> 1
             }
-            val dailyReward = if (alreadyCompletedToday) 20 else (80 + newStreak * 10)
+            val dailyReward = if (alreadyCompletedToday) 15 else (60 + minOf(newStreak, 7) * 10)
             val updated = current.copy(
                 lastCompletedDailyEpochDay = epochDay,
                 dailyStreak = newStreak,
@@ -130,7 +127,7 @@ class DataStoreProgressRepository @Inject constructor(
             prefs[saveKey] = json.encodeToString(
                 current.copy(
                     duelWins = current.duelWins + 1,
-                    coins = current.coins + 50, // Düello zafer ödülü
+                    coins = current.coins + GameEconomy.DUEL_WIN_COINS, // Düello zafer ödülü
                 )
             )
         }
@@ -142,7 +139,7 @@ class DataStoreProgressRepository @Inject constructor(
             prefs[saveKey] = json.encodeToString(
                 current.copy(
                     noHintWins = current.noHintWins + 1,
-                    coins = current.coins + 15,
+                    coins = current.coins + GameEconomy.NO_HINT_BONUS_COINS,
                 )
             )
         }
