@@ -1,6 +1,6 @@
 {
-  "latestVersionCode": 16,
-  "versionName": "1.5.0",
+  "latestVersionCode": 17,
+  "versionName": "1.5.1",
   "apkUrl": "https://github.com/virtual651-lgtm/BallSortPuzzle/releases/latest/download/app-release.apk",
-  "notes": "🏰 Halife Köşkü & Gizli Toplar Güncellemesi (v1.5.0):\n• 🗺️ 400 Bölümlük Genişletilmiş Yolculuk: Küratörlü seviye sayısı 200'den 400'e çıkarıldı! Yeni 4. Çağ: Halife Köşkü (301-400) ve 10 yeni hükümdar/boss (Hüdavendigar, Emirü'l-Ümera, Mührdar, Kadıasker, Silahdar Ağa, Mimarbaşı, Kubbe Veziri, Serdar-ı Ekrem, Başvezir, Büyük Halife).\n• ❓ Gizli Toplar Mekaniği: 15. bölümden itibaren Zor, Süper Zor ve Boss bölümlerinde alt sıralardaki bazı toplar gizli (?) gelir; üstteki top taşındıkça açılır!\n• ⏳ Hamle Sınırı Mücadelesi: 29+ Süper Zor bölümlerde ve 3. Çağ+ Boss karşılaşmalarında çözülebilirliği garantili hamle sınırı eklendi.\n• 🎨 Çağ Bazlı Renk Temaları: Şah Sarayı, Sultan Divanı, Han Otağı ve Halife Köşkü için bölüm başlangıç kartlarında ve ışımalarda ayırt edici saray renk paletleri.\n• 🛠️ v1.4.2 Düzeltmeleri Dahil: 3 satırlı bölümlerde alt satır top boyutu düzeltmesi ve Wi-Fi düello seviye seçimi korundu."
+  "notes": "☁️ Google Giriş & Bulut Yedekleme Güncellemesi (v1.5.1):\n• 🔐 Google ile Giriş: Ayarlar ekranından tek dokunuşla Google hesabınıza bağlanın.\n• ☁️ Otomatik & Manuel Bulut Yedekleme: Bölüm ilerlemeniz, yıldızlarınız, altınlarınız, jetonlarınız ve günlük seriniz Cloud Firestore'da güvenle yedeklenir; bölüm bittiğinde ve oyundan çıkarken otomatik güncellenir.\n• 🔄 Yeni Cihazda Geri Yükleme: Ayarlar'dan tek dokunuşla yedeğinizi geri yükleyebilirsiniz.\n• 🏰 v1.5.0 İçerikleri Dahil: 400 bölüm, Halife Köşkü (4. Çağ), Gizli Toplar (?) ve Hamle Sınırı mekanikleri."
 }

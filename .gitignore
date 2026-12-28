@@ -16,6 +16,7 @@ captures/
 *.jks
 *.keystore
 signing.properties
+app/google-services.json
 
 # OS / Misc
 .DS_Store
