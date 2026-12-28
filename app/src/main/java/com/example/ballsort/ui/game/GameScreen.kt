@@ -330,6 +330,7 @@ fun GameScreenContent(
                                         tubeSkin = uiState.tubeSkin,
                                         isLocked = uiState.lockedTubeIndex == idx,
                                         isSwapSource = uiState.swapFirstSelectedTube == idx,
+                                        mysteryMask = uiState.mysteryMasks.getOrNull(idx).orEmpty(),
                                         onSlotMeasured = { slot, center ->
                                             slotPoints[idx to slot] = center
                                         },
@@ -393,6 +394,8 @@ fun GameScreenContent(
                 isDaily = uiState.isDaily,
                 isDuel = uiState.isDuel || uiState.isLanDuel,
                 isVisible = !uiState.isLoading && uiState.status == GameStatus.Playing && uiState.moves == 0,
+                hasMysteryBalls = uiState.mysteryMasks.any { mask -> mask.any { it } },
+                hasMoveLimit = uiState.maxMoves != null,
             )
         }
         }

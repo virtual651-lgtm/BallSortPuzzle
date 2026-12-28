@@ -12,7 +12,7 @@ import com.example.ballsort.domain.model.PalaceTheme
 
 object DifficultyCurve {
 
-    const val TOTAL_CURATED_LEVELS = 200
+    const val TOTAL_CURATED_LEVELS = 400
 
     fun configFor(levelId: Int): LevelConfig {
         val safeId = levelId.coerceAtLeast(1)
@@ -58,6 +58,32 @@ object DifficultyCurve {
             LevelTier.BOSS -> (colors * capacity * 0.72).toInt()
         }
 
+        // Gizli (?) top mekaniği: 15. bölümden itibaren Zor/Süper Zor/Boss ve ileri çağlarda aktif
+        val mysteryCount = when {
+            safeId < 15 -> 0
+            pacing.tier == LevelTier.NORMAL -> if (safeId >= 201 && safeId % 3 == 0) 2 else 0
+            pacing.tier == LevelTier.HARD -> when {
+                safeId < 100 -> 2
+                safeId < 200 -> 3
+                else -> 4
+            }
+            pacing.tier == LevelTier.SUPER_HARD -> when {
+                safeId < 100 -> 3
+                safeId < 200 -> 4
+                else -> 5
+            }
+            pacing.tier == LevelTier.BOSS -> when {
+                safeId < 100 -> 3
+                safeId < 200 -> 5
+                else -> 6
+            }
+            else -> 0
+        }.coerceAtMost(colors * (capacity - 1))
+
+        // Hamle sınırı mekaniği: Süper Zor bölümlerde 29. bölümden itibaren ve 3. Çağ+ Boss'larda aktif
+        val hasMoveLimit = (pacing.tier == LevelTier.SUPER_HARD && safeId >= 29) ||
+            (pacing.tier == LevelTier.BOSS && safeId >= 210)
+
         return LevelConfig(
             levelId = safeId,
             colorCount = colors,
@@ -67,6 +93,8 @@ object DifficultyCurve {
             shuffleMoves = shuffleMoves,
             minSolutionMoves = minSolutionMoves,
             maxMoves = null,
+            mysteryCount = mysteryCount,
+            hasMoveLimit = hasMoveLimit,
         )
     }
 

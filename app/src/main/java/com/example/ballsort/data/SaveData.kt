@@ -49,6 +49,8 @@ data class InProgress(
     val hintsUsed: Int = 0,
     val dailyEpochDay: Long? = null,
     val freeUndosRemaining: Int = 3,
+    val mysteryMasks: List<List<Boolean>> = emptyList(),
+    val maxMoves: Int? = null,
 )
 
 @Serializable

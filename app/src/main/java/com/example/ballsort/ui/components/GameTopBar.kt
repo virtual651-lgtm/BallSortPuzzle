@@ -241,9 +241,9 @@ fun GameTopBar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Text(text = "🎯", fontSize = 11.sp)
+                            Text(text = if (maxMoves != null) "⏳" else "🎯", fontSize = 11.sp)
                             Text(
-                                text = "$moves",
+                                text = if (maxMoves != null) "$moves/$maxMoves" else "$moves",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Black,
                                     fontSize = 12.sp,

@@ -80,6 +80,8 @@ fun LevelIntroOverlay(
     isDaily: Boolean,
     isDuel: Boolean,
     isVisible: Boolean,
+    hasMysteryBalls: Boolean = false,
+    hasMoveLimit: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     if (pacing == null || levelId <= 0 || isDaily || isDuel) return
@@ -104,11 +106,12 @@ fun LevelIntroOverlay(
     }
 
     val isBoss = pacing.tier == LevelTier.BOSS
+    val eraTheme = PalaceArtwork.eraThemeFor(levelId)
     val (bgTop, bgBottom, accentGlow, badgeLabel) = when (pacing.tier) {
         LevelTier.NORMAL -> IntroTheme(
-            top = Color(0xFF1B5E20),
-            bottom = Color(0xFF0E3312),
-            accent = Color(0xFF81C784),
+            top = eraTheme.badgeTop,
+            bottom = eraTheme.badgeBottom,
+            accent = eraTheme.accentColor,
             badge = null,
         )
         LevelTier.HARD -> IntroTheme(
@@ -126,7 +129,7 @@ fun LevelIntroOverlay(
         LevelTier.BOSS -> IntroTheme(
             top = Color(0xFF5C2B00),
             bottom = Color(0xFF281000),
-            accent = Color(0xFFFFD54F),
+            accent = eraTheme.accentColor,
             badge = "👑 HÜKÜMDAR KARŞILAŞMASI",
         )
     }
@@ -332,6 +335,34 @@ fun LevelIntroOverlay(
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFFFF3C4),
                         )
+                    }
+
+                    if (hasMysteryBalls || hasMoveLimit) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val mechanicText = when {
+                            hasMysteryBalls && hasMoveLimit -> "❓ Gizli Toplar  •  ⏳ Hamle Sınırı"
+                            hasMysteryBalls -> "❓ Gizli Toplar"
+                            else -> "⏳ Hamle Sınırı"
+                        }
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    color = Color.Black.copy(alpha = 0.28f),
+                                    shape = RoundedCornerShape(10.dp),
+                                )
+                                .border(
+                                    BorderStroke(1.dp, Color(0xFFFFE082).copy(alpha = 0.6f)),
+                                    RoundedCornerShape(10.dp),
+                                )
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                        ) {
+                            Text(
+                                text = mechanicText,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFFFE082),
+                            )
+                        }
                     }
                 }
             }

@@ -74,6 +74,8 @@ data class GameUiState(
     val ballSkin: String = "classic",
     val tubeSkin: String = "glass",
     val lockedTubeIndex: Int? = null,
+    val mysteryMasks: List<List<Boolean>> = emptyList(),
+    val hasMoveLimit: Boolean = false,
     val pacing: LevelPacing = PalaceTheme.getPacing(1),
     val earnedCoins: Int = 0,
     val isChestOpened: Boolean = false,

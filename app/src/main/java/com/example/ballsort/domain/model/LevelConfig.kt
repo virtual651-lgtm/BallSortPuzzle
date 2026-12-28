@@ -13,5 +13,7 @@ data class LevelConfig(
     val shuffleMoves: Int,
     val minSolutionMoves: Int = 0,
     val maxMoves: Int? = null,
+    val mysteryCount: Int = 0,
+    val hasMoveLimit: Boolean = false,
 )
 

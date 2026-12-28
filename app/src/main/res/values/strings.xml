@@ -142,6 +142,7 @@
     <string name="a11y_tube_selected">Seçili</string>
     <string name="a11y_tube_hint_source">İpucu kaynağı</string>
     <string name="a11y_tube_hint_target">İpucu hedefi</string>
+    <string name="a11y_mystery_ball">Gizli top</string>
 
     <string name="color_red">Kırmızı</string>
     <string name="color_blue">Mavi</string>

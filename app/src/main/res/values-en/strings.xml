@@ -142,6 +142,7 @@
     <string name="a11y_tube_selected">Selected</string>
     <string name="a11y_tube_hint_source">Hint source</string>
     <string name="a11y_tube_hint_target">Hint target</string>
+    <string name="a11y_mystery_ball">Mystery ball</string>
 
     <string name="color_red">Red</string>
     <string name="color_blue">Blue</string>

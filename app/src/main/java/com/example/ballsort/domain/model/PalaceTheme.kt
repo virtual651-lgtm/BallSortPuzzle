@@ -72,6 +72,19 @@ object PalaceTheme {
         "Ulu Kağan", // 300. Bölüm
     )
 
+    private val ERA_4_BOSSES = listOf(
+        "Hüdavendigar",
+        "Emirü'l-Ümera",
+        "Mührdar",
+        "Kadıasker",
+        "Silahdar Ağa",
+        "Mimarbaşı",
+        "Kubbe Veziri",
+        "Serdar-ı Ekrem",
+        "Başvezir",
+        "Büyük Halife", // 400. Bölüm
+    )
+
     fun getPacing(levelId: Int): LevelPacing {
         if (levelId <= 0) {
             return LevelPacing(
@@ -103,6 +116,7 @@ object PalaceTheme {
                 0 -> ERA_1_BOSSES[bossStep]
                 1 -> ERA_2_BOSSES[bossStep]
                 2 -> ERA_3_BOSSES[bossStep]
+                3 -> ERA_4_BOSSES[bossStep]
                 else -> if (isEraFinal) "Büyük Hükümdar" else "Saray Muhafızı"
             }
         } else {

@@ -30,18 +30,83 @@ fun BallView(
     colorBlind: Boolean,
     modifier: Modifier = Modifier,
     ballSkin: String = BallSkin.CLASSIC.id,
+    isMystery: Boolean = false,
 ) {
     val entry = ballEntryFor(colorId)
     Canvas(modifier = modifier.size(ballSize)) {
-        drawBall(
-            color = entry.color,
-            symbol = entry.symbol,
-            colorBlind = colorBlind,
-            center = Offset(size.width / 2f, size.height / 2f),
-            radius = size.minDimension / 2f,
-            ballSkin = ballSkin,
+        if (isMystery) {
+            drawMysteryBall(
+                center = Offset(size.width / 2f, size.height / 2f),
+                radius = size.minDimension / 2f,
+            )
+        } else {
+            drawBall(
+                color = entry.color,
+                symbol = entry.symbol,
+                colorBlind = colorBlind,
+                center = Offset(size.width / 2f, size.height / 2f),
+                radius = size.minDimension / 2f,
+                ballSkin = ballSkin,
+            )
+        }
+    }
+}
+
+fun DrawScope.drawMysteryBall(
+    center: Offset,
+    radius: Float,
+) {
+    val centerGlow = Color(0xFF5E35B1)
+    val midTone = Color(0xFF2E1A47)
+    val deepEdge = Color(0xFF140A24)
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(centerGlow, midTone, deepEdge),
+            center = Offset(center.x - radius * 0.28f, center.y - radius * 0.30f),
+            radius = radius * 1.4f,
+        ),
+        radius = radius,
+        center = center,
+    )
+    // Parlak altın çerçeve halkası
+    drawCircle(
+        color = Color(0xFFFFD54F).copy(alpha = 0.78f),
+        radius = radius - 1.5f,
+        center = center,
+        style = Stroke(width = 2.0f),
+    )
+    // Sol üst cam yansıması
+    drawOval(
+        color = Color.White.copy(alpha = 0.30f),
+        topLeft = Offset(center.x - radius * 0.54f, center.y - radius * 0.70f),
+        size = Size(radius * 0.52f, radius * 0.26f),
+    )
+    // Ortada altın "?" işareti
+    val strokeW = (radius * 0.16f).coerceAtLeast(2.2f)
+    val gold = Color(0xFFFFE082)
+    val qPath = Path().apply {
+        moveTo(center.x - radius * 0.24f, center.y - radius * 0.22f)
+        cubicTo(
+            center.x - radius * 0.24f, center.y - radius * 0.56f,
+            center.x + radius * 0.30f, center.y - radius * 0.56f,
+            center.x + radius * 0.26f, center.y - radius * 0.18f,
+        )
+        cubicTo(
+            center.x + radius * 0.24f, center.y + radius * 0.02f,
+            center.x, center.y + radius * 0.04f,
+            center.x, center.y + radius * 0.22f,
         )
     }
+    drawPath(
+        path = qPath,
+        color = gold,
+        style = Stroke(width = strokeW, cap = StrokeCap.Round),
+    )
+    drawCircle(
+        color = gold,
+        radius = strokeW * 0.62f,
+        center = Offset(center.x, center.y + radius * 0.46f),
+    )
 }
 
 fun DrawScope.drawBall(

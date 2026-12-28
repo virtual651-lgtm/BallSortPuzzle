@@ -211,7 +211,12 @@ class GameViewModel @Inject constructor(
                 extraTubeUsed = nonNullSaved.extraTubeUsed
                 freeUndos = nonNullSaved.freeUndosRemaining
 
-                val maxMoves = currentConfig.maxMoves
+                val maxMoves = nonNullSaved.maxMoves ?: currentConfig.maxMoves
+                val restoredMasks = if (nonNullSaved.mysteryMasks.size == nonNullSaved.tubes.size) {
+                    revealTopBalls(nonNullSaved.mysteryMasks)
+                } else {
+                    emptyMysteryMasks(nonNullSaved.tubes)
+                }
                 val moveLimitReached = maxMoves != null && nonNullSaved.moves >= maxMoves
                 val resumedStatus = when {
                     GameLogic.isSolved(nonNullSaved.tubes, currentConfig.capacity) -> GameStatus.Won
@@ -225,7 +230,7 @@ class GameViewModel @Inject constructor(
                     tubes = nonNullSaved.tubes,
                     selectedTube = null,
                     moves = nonNullSaved.moves,
-                    maxMoves = currentConfig.maxMoves,
+                    maxMoves = maxMoves,
                     elapsedMs = saved.elapsedMs,
                     canUndo = history.isNotEmpty(),
                     freeUndosRemaining = freeUndos,
@@ -239,14 +244,16 @@ class GameViewModel @Inject constructor(
                     colorBlind = currentSettings.colorBlind,
                     ballSkin = currentSettings.ballSkin,
                     tubeSkin = currentSettings.tubeSkin,
+                    mysteryMasks = restoredMasks,
+                    hasMoveLimit = maxMoves != null,
                     pacing = pacing,
                 )
             } else {
                 val tubes = withContext(defaultDispatcher) {
                     LevelGenerator.generate(currentConfig)
                 }
-                val botTotal = if (isDuel) {
-                    val optimalMoves = Solver.solve(
+                val optimalForLimits = if (isDuel || currentConfig.hasMoveLimit) {
+                    Solver.solve(
                         tubes = tubes,
                         capacity = currentConfig.capacity,
                         multiMove = true,
@@ -256,10 +263,25 @@ class GameViewModel @Inject constructor(
                         colorCount = currentConfig.colorCount,
                         capacity = currentConfig.capacity,
                     )
-                    val mult = botDifficulty?.moveMultiplier ?: 1.0f
-                    (optimalMoves * mult).toInt().coerceAtLeast(optimalMoves)
                 } else {
                     0
+                }
+                val botTotal = if (isDuel) {
+                    val mult = botDifficulty?.moveMultiplier ?: 1.0f
+                    (optimalForLimits * mult).toInt().coerceAtLeast(optimalForLimits)
+                } else {
+                    0
+                }
+                val computedMaxMoves = when {
+                    currentConfig.maxMoves != null -> currentConfig.maxMoves
+                    currentConfig.hasMoveLimit && !isDuel && !isLanDuel ->
+                        (optimalForLimits * 1.65f).toInt().coerceAtLeast(optimalForLimits + 6)
+                    else -> null
+                }
+                val initialMasks = if (!isDuel && !isLanDuel && currentConfig.mysteryCount > 0) {
+                    buildMysteryMasks(tubes, currentConfig.mysteryCount, currentConfig.seed)
+                } else {
+                    emptyMysteryMasks(tubes)
                 }
                 hintsUsed = 0
                 extraTubeUsed = false
@@ -279,7 +301,7 @@ class GameViewModel @Inject constructor(
                     tubes = tubes,
                     selectedTube = null,
                     moves = 0,
-                    maxMoves = currentConfig.maxMoves,
+                    maxMoves = computedMaxMoves,
                     elapsedMs = 0L,
                     canUndo = false,
                     freeUndosRemaining = freeUndos,
@@ -293,6 +315,8 @@ class GameViewModel @Inject constructor(
                     colorBlind = currentSettings.colorBlind,
                     ballSkin = currentSettings.ballSkin,
                     tubeSkin = currentSettings.tubeSkin,
+                    mysteryMasks = initialMasks,
+                    hasMoveLimit = computedMaxMoves != null,
                     pacing = pacing,
                 )
                 persistInProgress()
@@ -375,6 +399,7 @@ class GameViewModel @Inject constructor(
         }
 
         val (nextTubes, move) = result
+        val nextMasks = applyMoveToMysteryMasks(state.mysteryMasks, move, nextTubes)
         history.add(move)
         val nextMoves = state.moves + 1
         val completedTube = GameLogic.isTubeCompleted(nextTubes[index], state.capacity)
@@ -392,6 +417,7 @@ class GameViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 tubes = nextTubes,
+                mysteryMasks = nextMasks,
                 selectedTube = null,
                 moves = nextMoves,
                 canUndo = true,
@@ -718,9 +744,11 @@ class GameViewModel @Inject constructor(
 
             val lastMove = history.removeAt(history.lastIndex)
             val restored = GameLogic.undoMove(state.tubes, lastMove)
+            val restoredMasks = undoMoveMysteryMasks(state.mysteryMasks, lastMove, restored)
             _uiState.update {
                 it.copy(
                     tubes = restored,
+                    mysteryMasks = restoredMasks,
                     selectedTube = null,
                     canUndo = history.isNotEmpty(),
                     freeUndosRemaining = freeUndos,
@@ -765,9 +793,11 @@ class GameViewModel @Inject constructor(
 
             extraTubeUsed = true
             val updatedTubes = state.tubes + listOf(emptyList())
+            val updatedMasks = state.mysteryMasks + listOf(emptyList())
             _uiState.update {
                 it.copy(
                     tubes = updatedTubes,
+                    mysteryMasks = updatedMasks,
                     extraTubeAvailable = false,
                     selectedTube = null,
                     status = GameStatus.Playing,
@@ -891,6 +921,8 @@ class GameViewModel @Inject constructor(
                 hintsUsed = hintsUsed,
                 dailyEpochDay = if (state.isDaily) currentEpochDay() else null,
                 freeUndosRemaining = freeUndos,
+                mysteryMasks = state.mysteryMasks,
+                maxMoves = state.maxMoves,
             )
         )
     }
@@ -902,5 +934,60 @@ class GameViewModel @Inject constructor(
             lanDuelTransport.close()
         }
         super.onCleared()
+    }
+
+    private fun emptyMysteryMasks(tubes: List<Tube>): List<List<Boolean>> =
+        tubes.map { tube -> List(tube.size) { false } }
+
+    private fun buildMysteryMasks(tubes: List<Tube>, count: Int, seed: Long): List<List<Boolean>> {
+        val masks = tubes.map { tube -> MutableList(tube.size) { false } }
+        val candidates = mutableListOf<Pair<Int, Int>>()
+        tubes.forEachIndexed { tIdx, tube ->
+            for (sIdx in 0 until tube.lastIndex) {
+                candidates += tIdx to sIdx
+            }
+        }
+        val rnd = kotlin.random.Random(seed + 31_337L)
+        candidates.shuffle(rnd)
+        candidates.take(count.coerceAtMost(candidates.size)).forEach { (tIdx, sIdx) ->
+            masks[tIdx][sIdx] = true
+        }
+        return masks.map { it.toList() }
+    }
+
+    private fun revealTopBalls(masks: List<List<Boolean>>): List<List<Boolean>> =
+        masks.map { tubeMask ->
+            if (tubeMask.isEmpty()) emptyList()
+            else tubeMask.mapIndexed { idx, hidden -> if (idx == tubeMask.lastIndex) false else hidden }
+        }
+
+    private fun applyMoveToMysteryMasks(
+        masks: List<List<Boolean>>,
+        move: Move,
+        nextTubes: List<Tube>,
+    ): List<List<Boolean>> {
+        if (masks.size != nextTubes.size) return emptyMysteryMasks(nextTubes)
+        val next = masks.map { it.toMutableList() }
+        val actualCount = minOf(move.count, next[move.from].size)
+        repeat(actualCount) {
+            next[move.from].removeAt(next[move.from].lastIndex)
+            next[move.to].add(false)
+        }
+        return revealTopBalls(next.map { it.toList() })
+    }
+
+    private fun undoMoveMysteryMasks(
+        masks: List<List<Boolean>>,
+        move: Move,
+        restoredTubes: List<Tube>,
+    ): List<List<Boolean>> {
+        if (masks.size != restoredTubes.size) return emptyMysteryMasks(restoredTubes)
+        val next = masks.map { it.toMutableList() }
+        val actualCount = minOf(move.count, next[move.to].size)
+        repeat(actualCount) {
+            next[move.to].removeAt(next[move.to].lastIndex)
+            next[move.from].add(false)
+        }
+        return revealTopBalls(next.map { it.toList() })
     }
 }

@@ -97,6 +97,7 @@ fun TubeView(
     tubeSkin: String = TubeSkin.GLASS.id,
     isLocked: Boolean = false,
     isSwapSource: Boolean = false,
+    mysteryMask: List<Boolean> = emptyList(),
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -201,9 +202,13 @@ fun TubeView(
     val a11yDesc = if (tube.isEmpty()) {
         stringResource(R.string.a11y_tube_empty, index + 1)
     } else {
-        val colorNames = tube.joinToString(", ") { colorId ->
-            context.getString(ballEntryFor(colorId).nameRes)
-        }
+        val colorNames = tube.mapIndexed { slotIdx, colorId ->
+            if (mysteryMask.getOrNull(slotIdx) == true) {
+                context.getString(R.string.a11y_mystery_ball)
+            } else {
+                context.getString(ballEntryFor(colorId).nameRes)
+            }
+        }.joinToString(", ")
         stringResource(R.string.a11y_tube_contents, index + 1, colorNames)
     }
 
@@ -441,6 +446,7 @@ fun TubeView(
                                 ballSize = ballSize,
                                 colorBlind = colorBlind,
                                 ballSkin = ballSkin,
+                                isMystery = mysteryMask.getOrNull(slot) == true,
                                 modifier = Modifier
                                     .offset { IntOffset(0, liftPx.roundToInt()) }
                                     .alpha(if (isHiddenForFlight) 0f else 1f),

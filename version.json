@@ -1,6 +1,6 @@
 {
-  "latestVersionCode": 13,
-  "versionName": "1.4.0",
+  "latestVersionCode": 14,
+  "versionName": "1.5.0",
   "apkUrl": "https://github.com/virtual651-lgtm/BallSortPuzzle/releases/latest/download/app-release.apk",
-  "notes": "👑 Osmanlı Sarayı & 3D Arayüz Güncellemesi (v1.4.0):\n• 🎨 Baştan Sona Yenilenen 3D Arayüz: Açılış ekranıyla uyumlu altın çerçeveli, parlak ve animasyonlu Ana Menü, Oyun Ekranı, Seviye Seçim, Ayarlar, Nasıl Oynanır ve Kazanma Diyaloğu.\n• 🏰 Osmanlı & Hükümdar İllüstrasyonları: Şah Sarayı, Sultan Divanı, Han Otağı ve 1. Çağ'daki 10 hükümdar/karakter (Saray Nakkaşı, Hekimbaşı, Sipahi Beyi, Divan Katibi, Baş Mimar, Hazinedar, Baş Pehlivan, Acem Veziri, Müneccimbaşı, Kudretli Şah) için 13 özel 3D WebP görsel!\n• ✨ Bölüm Başlangıç Animasyonu: Her bölümde çağ/zorluk arması ve Boss karşılaşmalarında özel ışık huzmeli hükümdar giriş kartı.\n• ⚔️ Gerçek 10 Bölümlük Zorluk Döngüsü: Normal, Zor (+1 renk), Süper Zor (+2 renk) ve Boss bölümleri arasındaki farklar belirginleştirildi.\n• ⚖️ Dengelenmiş Ekonomi: Geri Al (50🪙), İpucu (75🪙), Takas (120🪙) ve Ekstra Tüp (200🪙) maliyetleri ile ödüller yeniden dengelendi."
+  "notes": "🏰 Halife Köşkü & Gizli Toplar Güncellemesi (v1.5.0):\n• 🗺️ 400 Bölümlük Genişletilmiş Yolculuk: Küratörlü seviye sayısı 200'den 400'e çıkarıldı! Yeni 4. Çağ: Halife Köşkü (301-400) ve 10 yeni hükümdar/boss (Hüdavendigar, Emirü'l-Ümera, Mührdar, Kadıasker, Silahdar Ağa, Mimarbaşı, Kubbe Veziri, Serdar-ı Ekrem, Başvezir, Büyük Halife).\n• ❓ Gizli Toplar Mekaniği: 15. bölümden itibaren Zor, Süper Zor ve Boss bölümlerinde alt sıralardaki bazı toplar gizli (?) gelir; üstteki top taşındıkça açılır!\n• ⏳ Hamle Sınırı Mücadelesi: 29+ Süper Zor bölümlerde ve 3. Çağ+ Boss karşılaşmalarında çözülebilirliği garantili hamle sınırı eklendi.\n• 🎨 Çağ Bazlı Renk Temaları: Şah Sarayı, Sultan Divanı, Han Otağı ve Halife Köşkü için bölüm başlangıç kartlarında ve ışımalarda ayırt edici saray renk paletleri."
 }
