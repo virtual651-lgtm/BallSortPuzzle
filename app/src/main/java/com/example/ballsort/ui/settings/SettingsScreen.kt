@@ -34,13 +34,17 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -78,6 +82,8 @@ fun SettingsScreen(
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val totalStars by viewModel.totalStars.collectAsStateWithLifecycle()
+    val cloudState by viewModel.cloudState.collectAsStateWithLifecycle()
+    val cloudFeedback by viewModel.cloudFeedback.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     GameBackdrop(modifier = Modifier.fillMaxSize()) {
@@ -151,6 +157,95 @@ fun SettingsScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    // 0. Google Hesabı & Bulut Yedekleme Kartı
+                    RoyalSettingsCard(isDark = isDark) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.cloud_backup_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                                Text(
+                                    text = when {
+                                        !cloudState.isConfigured -> stringResource(R.string.cloud_backup_not_configured)
+                                        cloudState.isSignedIn -> cloudState.email ?: cloudState.displayName ?: stringResource(R.string.cloud_backup_connected)
+                                        else -> stringResource(R.string.cloud_backup_desc)
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (cloudState.isBusy) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.5.dp,
+                                )
+                            }
+                        }
+
+                        if (!cloudState.isSignedIn) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Button(
+                                onClick = { viewModel.signInWithGoogle(context) },
+                                enabled = !cloudState.isBusy && cloudState.isConfigured,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(text = stringResource(R.string.cloud_sign_in_google))
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            if (cloudState.lastBackupMs != null) {
+                                val formatted = java.text.SimpleDateFormat("dd.MM.yyyy HH:mm", java.util.Locale.getDefault())
+                                    .format(java.util.Date(cloudState.lastBackupMs!!))
+                                Text(
+                                    text = stringResource(R.string.cloud_last_backup, formatted),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                            }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Button(
+                                    onClick = viewModel::backupToCloud,
+                                    enabled = !cloudState.isBusy,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(text = stringResource(R.string.cloud_backup_now))
+                                }
+                                OutlinedButton(
+                                    onClick = viewModel::restoreFromCloud,
+                                    enabled = !cloudState.isBusy,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(text = stringResource(R.string.cloud_restore_now))
+                                }
+                            }
+                            TextButton(
+                                onClick = viewModel::signOutGoogle,
+                                enabled = !cloudState.isBusy,
+                                modifier = Modifier.align(Alignment.End),
+                            ) {
+                                Text(text = stringResource(R.string.cloud_sign_out))
+                            }
+                        }
+
+                        if (cloudFeedback != null) {
+                            Text(
+                                text = cloudFeedback!!,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (isDark) Color(0xFFFFE082) else Color(0xFF1B5E20),
+                            )
+                        }
+                    }
+
                     // 1. Oyun ve Ses Ayarları Kartı
                     RoyalSettingsCard(isDark = isDark) {
                         SettingToggleRow(

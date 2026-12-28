@@ -1,0 +1,129 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structure:
+    //
+    // Collection: users
+    // Document ID: {userId} (Firebase Auth UID)
+    // Fields:
+    //   - saveJson: string (required, 2..200000 chars)
+    //       Serialized SaveData JSON backup.
+    //       Note: Firestore Rules string.size() measures Unicode characters,
+    //       not raw UTF-8 bytes. For ASCII JSON this matches byte length;
+    //       for heavily non-ASCII payloads, keep client-side size checks in place
+    //       to stay well under Firestore's 1 MiB document limit.
+    //   - updatedAtMs: int (required, > 0, <= request.time + 24h)
+    //       Client epoch timestamp in milliseconds for the backup.
+    //   - unlockedLevel: int (required, >= 1, <= 1000000)
+    //       Highest unlocked game level.
+    //   - totalStars: int (required, >= 0, <= 3000000)
+    //       Cumulative stars earned across levels.
+    //   - appVersion: string (required, 1..32 chars)
+    //       Application version string (e.g. "1.5.0").
+    //   - displayName: string | null (optional, 0..120 chars when string)
+    //       Optional user display name from auth provider.
+    //
+    // All other collections, subcollections, and paths are denied by default.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from an authenticated Firebase user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(data, allowedFields) {
+      return data.keys().hasOnly(allowedFields);
+    }
+
+    // Validate that all required fields exist on the document
+    function hasRequiredFields(data, requiredFields) {
+      return data.keys().hasAll(requiredFields);
+    }
+
+    // Validate a required string field with min/max length bounds
+    function isValidRequiredString(data, field, minLen, maxLen) {
+      return field in data &&
+        data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    // Validate an optional string field (may be omitted, null, or bounded string)
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUserSave(data) {
+      let allowedFields = [
+        'saveJson',
+        'updatedAtMs',
+        'unlockedLevel',
+        'totalStars',
+        'appVersion',
+        'displayName'
+      ];
+      let requiredFields = [
+        'saveJson',
+        'updatedAtMs',
+        'unlockedLevel',
+        'totalStars',
+        'appVersion'
+      ];
+
+      return hasOnlyAllowedFields(data, allowedFields) &&
+        hasRequiredFields(data, requiredFields) &&
+        isValidRequiredString(data, 'saveJson', 2, 200000) &&
+        data.updatedAtMs is int &&
+        data.updatedAtMs > 0 &&
+        data.updatedAtMs <= request.time.toMillis() + 86400000 &&
+        data.unlockedLevel is int &&
+        data.unlockedLevel >= 1 &&
+        data.unlockedLevel <= 1000000 &&
+        data.totalStars is int &&
+        data.totalStars >= 0 &&
+        data.totalStars <= 3000000 &&
+        isValidRequiredString(data, 'appVersion', 1, 32) &&
+        isValidOptionalString(data, 'displayName', 120);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Per-user cloud save document (strictly owner-only, no cross-user access)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserSave(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserSave(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny all other collections, subcollections, and paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

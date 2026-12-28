@@ -77,6 +77,7 @@ interface GameFeedbackEntryPoint {
     fun soundPlayer(): SoundPlayer
     fun haptics(): Haptics
     fun settingsRepository(): com.example.ballsort.data.SettingsRepository
+    fun cloudBackupManager(): com.example.ballsort.data.CloudBackupManager
 }
 
 @Composable
@@ -90,6 +91,7 @@ fun GameScreen(
     }
     val soundPlayer = remember { entryPoint.soundPlayer() }
     val haptics = remember { entryPoint.haptics() }
+    val cloudBackupManager = remember { entryPoint.cloudBackupManager() }
     val settings by entryPoint.settingsRepository().settings.collectAsStateWithLifecycle(
         initialValue = Settings()
     )
@@ -103,7 +105,10 @@ fun GameScreen(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> viewModel.onEvent(GameEvent.ScreenResumed)
-                Lifecycle.Event.ON_PAUSE -> viewModel.onEvent(GameEvent.ScreenPaused)
+                Lifecycle.Event.ON_PAUSE -> {
+                    viewModel.onEvent(GameEvent.ScreenPaused)
+                    cloudBackupManager.scheduleAutoBackup()
+                }
                 else -> Unit
             }
         }
@@ -136,6 +141,7 @@ fun GameScreen(
                 GameEffect.LevelWon -> {
                     soundPlayer.playWin(settings.sound)
                     haptics.win(settings.vibration)
+                    cloudBackupManager.scheduleAutoBackup()
                 }
                 GameEffect.ChestOpened -> {
                     soundPlayer.playChest(settings.sound)

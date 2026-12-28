@@ -26,6 +26,7 @@ interface ProgressRepository {
     suspend fun useSwapToken(): Boolean = true
     suspend fun addSwapTokens(amount: Int) {}
     suspend fun unlockSkin(skinName: String) {}
+    suspend fun replaceSaveData(saveData: SaveData) {}
 }
 
 interface SettingsRepository {

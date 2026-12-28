@@ -230,6 +230,12 @@ class DataStoreProgressRepository @Inject constructor(
         }
     }
 
+    override suspend fun replaceSaveData(saveData: SaveData) {
+        dataStore.edit { prefs ->
+            prefs[saveKey] = json.encodeToString(saveData)
+        }
+    }
+
     override suspend fun saveInProgress(inProgress: InProgress) {
         dataStore.edit { prefs ->
             val current = decodeSave(prefs[saveKey])

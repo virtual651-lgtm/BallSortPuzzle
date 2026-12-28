@@ -195,5 +195,14 @@
     <string name="settings_feedback_subject">Renk Tupleri Feedback (v%1$s)</string>
     <string name="settings_app_version">Version %1$s (%2$d)</string>
     <string name="menu_version_label">v%1$s</string>
+    <string name="cloud_backup_title">Google Account &amp; Cloud Backup</string>
+    <string name="cloud_backup_desc">Safely back up your progress, coins, and stars to your Google account.</string>
+    <string name="cloud_backup_connected">Google account connected</string>
+    <string name="cloud_backup_not_configured">Waiting for google-services.json setup to enable cloud backup.</string>
+    <string name="cloud_sign_in_google">Sign in with Google</string>
+    <string name="cloud_backup_now">Backup</string>
+    <string name="cloud_restore_now">Restore</string>
+    <string name="cloud_sign_out">Sign Out</string>
+    <string name="cloud_last_backup">Last backup: %1$s</string>
 </resources>
 
