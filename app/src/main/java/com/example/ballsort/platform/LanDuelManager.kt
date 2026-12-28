@@ -8,6 +8,7 @@ import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
+import com.example.ballsort.domain.model.BotDifficulty
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,13 +37,19 @@ data class DiscoveredRoom(
 
 sealed interface LanDuelState {
     data object Idle : LanDuelState
-    data class Hosting(val localIp: String, val port: Int, val seed: Long) : LanDuelState
+    data class Hosting(
+        val localIp: String,
+        val port: Int,
+        val seed: Long,
+        val difficulty: BotDifficulty = BotDifficulty.MEDIUM,
+    ) : LanDuelState
     data class Browsing(val rooms: List<DiscoveredRoom>) : LanDuelState
     data object Connecting : LanDuelState
     data class InMatch(
         val seed: Long,
+        val difficulty: BotDifficulty = BotDifficulty.MEDIUM,
         val opponentCompleted: Int = 0,
-        val opponentTotal: Int = 7,
+        val opponentTotal: Int = difficulty.colorCount,
         val opponentMoves: Int = 0,
         val opponentWon: Boolean = false,
         val opponentDisconnected: Boolean = false,
@@ -56,7 +63,7 @@ sealed interface LanDuelState {
 
 interface LanDuelTransport {
     val state: StateFlow<LanDuelState>
-    fun startHosting()
+    fun startHosting(difficulty: BotDifficulty = BotDifficulty.MEDIUM)
     fun startBrowsing()
     fun connectTo(host: String, port: Int)
     fun sendProgress(completedTubes: Int, totalColors: Int, moves: Int, won: Boolean)
@@ -68,7 +75,7 @@ interface LanDuelTransport {
 object NoOpLanDuelTransport : LanDuelTransport {
     private val _state = MutableStateFlow<LanDuelState>(LanDuelState.Idle)
     override val state: StateFlow<LanDuelState> = _state.asStateFlow()
-    override fun startHosting() = Unit
+    override fun startHosting(difficulty: BotDifficulty) = Unit
     override fun startBrowsing() = Unit
     override fun connectTo(host: String, port: Int) = Unit
     override fun sendProgress(completedTubes: Int, totalColors: Int, moves: Int, won: Boolean) = Unit
@@ -95,7 +102,7 @@ class LanDuelManager @Inject constructor(
     private var registrationListener: NsdManager.RegistrationListener? = null
     private var discoveryListener: NsdManager.DiscoveryListener? = null
 
-    override fun startHosting() {
+    override fun startHosting(difficulty: BotDifficulty) {
         close()
         val seed = System.currentTimeMillis()
         ioJob = scope.launch {
@@ -104,7 +111,12 @@ class LanDuelManager @Inject constructor(
                 serverSocket = server
                 val port = server.localPort
                 val localIp = findLocalIpv4() ?: "127.0.0.1"
-                _state.value = LanDuelState.Hosting(localIp = localIp, port = port, seed = seed)
+                _state.value = LanDuelState.Hosting(
+                    localIp = localIp,
+                    port = port,
+                    seed = seed,
+                    difficulty = difficulty,
+                )
                 registerNsdService(port)
 
                 val accepted = server.accept()
@@ -112,8 +124,8 @@ class LanDuelManager @Inject constructor(
                 clientSocket = accepted
                 val out = PrintWriter(accepted.getOutputStream(), true)
                 writer = out
-                out.println("START:$seed")
-                _state.value = LanDuelState.InMatch(seed = seed)
+                out.println("START:$seed:${difficulty.name}")
+                _state.value = LanDuelState.InMatch(seed = seed, difficulty = difficulty)
                 readLoop(accepted, seed)
             } catch (e: Exception) {
                 if (_state.value !is LanDuelState.Idle) {
@@ -186,9 +198,13 @@ class LanDuelManager @Inject constructor(
                 writer = PrintWriter(sock.getOutputStream(), true)
                 val reader = BufferedReader(InputStreamReader(sock.getInputStream()))
                 val firstLine = reader.readLine() ?: throw IllegalStateException("Connection closed")
-                val seed = firstLine.removePrefix("START:").toLongOrNull()
+                val payload = firstLine.removePrefix("START:").split(":")
+                val seed = payload.getOrNull(0)?.toLongOrNull()
                     ?: throw IllegalStateException("Invalid handshake")
-                _state.value = LanDuelState.InMatch(seed = seed)
+                val difficulty = payload.getOrNull(1)?.let { name ->
+                    runCatching { BotDifficulty.valueOf(name) }.getOrNull()
+                } ?: BotDifficulty.MEDIUM
+                _state.value = LanDuelState.InMatch(seed = seed, difficulty = difficulty)
                 readLines(reader, seed)
             } catch (e: Exception) {
                 _state.value = LanDuelState.Error(e.message ?: "Connect error")

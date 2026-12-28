@@ -674,6 +674,7 @@ fun MenuScreen(
     if (showLanLobby) {
         var manualIp by remember { mutableStateOf("") }
         var manualPort by remember { mutableStateOf(LanDuelManager.DEFAULT_PORT.toString()) }
+        var selectedLanDifficulty by remember { mutableStateOf(BotDifficulty.MEDIUM) }
         val qrScannerLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
             val raw = result.contents ?: return@rememberLauncherForActivityResult
             val parsed = QrCodeHelper.parseEndpoint(raw) ?: return@rememberLauncherForActivityResult
@@ -687,9 +688,59 @@ fun MenuScreen(
             title = { Text(text = stringResource(R.string.lan_lobby_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Oda kuran için seviye / zorluk seçici
+                    Text(
+                        text = "Oda Seviyesi (Oda Kurarken):",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        BotDifficulty.entries.forEach { diff ->
+                            val isSelected = selectedLanDifficulty == diff
+                            val chipColor = when (diff) {
+                                BotDifficulty.TRAINEE -> Color(0xFF26A69A)
+                                BotDifficulty.EASY -> Color(0xFF4CAF50)
+                                BotDifficulty.MEDIUM -> Color(0xFFFFA000)
+                                BotDifficulty.HARD -> Color(0xFFE53935)
+                            }
+                            Surface(
+                                onClick = { selectedLanDifficulty = diff },
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (isSelected) chipColor else MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(
+                                    width = if (isSelected) 1.5.dp else 1.dp,
+                                    color = if (isSelected) Color.White.copy(alpha = 0.8f) else chipColor.copy(alpha = 0.45f),
+                                ),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.padding(vertical = 6.dp, horizontal = 2.dp),
+                                ) {
+                                    Text(
+                                        text = stringResource(diff.titleRes),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                    )
+                                    Text(
+                                        text = "${diff.colorCount} renk",
+                                        fontSize = 8.sp,
+                                        color = if (isSelected) Color.White.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = { viewModel.hostLanDuel() },
+                            onClick = { viewModel.hostLanDuel(selectedLanDifficulty) },
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(text = stringResource(R.string.lan_host_btn))
@@ -705,6 +756,13 @@ fun MenuScreen(
                     when (val st = lanState) {
                         LanDuelState.Idle -> Unit
                         is LanDuelState.Hosting -> {
+                            Text(
+                                text = "Seçili Seviye: ${stringResource(st.difficulty.titleRes)} (${st.difficulty.colorCount} renk)",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                             val qrBitmap = remember(st.localIp, st.port) {
                                 QrCodeHelper.generateQrBitmap(QrCodeHelper.encodeEndpoint(st.localIp, st.port))
                             }

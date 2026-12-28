@@ -188,9 +188,13 @@ class GameViewModel @Inject constructor(
             currentConfig = when {
                 isDaily -> DifficultyCurve.dailyConfig(epochDay!!)
                 isCustomBotDuel -> DifficultyCurve.duelConfig(difficulty = botDifficulty ?: BotDifficulty.MEDIUM)
-                isLanDuel -> DifficultyCurve.duelConfig(
-                    (lanDuelTransport.state.value as? LanDuelState.InMatch)?.seed ?: System.currentTimeMillis()
-                )
+                isLanDuel -> {
+                    val lanMatch = lanDuelTransport.state.value as? LanDuelState.InMatch
+                    DifficultyCurve.duelConfig(
+                        seed = lanMatch?.seed ?: System.currentTimeMillis(),
+                        difficulty = lanMatch?.difficulty ?: BotDifficulty.MEDIUM,
+                    )
+                }
                 else -> DifficultyCurve.configFor(levelId)
             }
 

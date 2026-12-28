@@ -92,7 +92,8 @@ class MenuViewModel @Inject constructor(
         }
     }
 
-    fun hostLanDuel() = lanDuelTransport.startHosting()
+    fun hostLanDuel(difficulty: com.example.ballsort.domain.model.BotDifficulty = com.example.ballsort.domain.model.BotDifficulty.MEDIUM) =
+        lanDuelTransport.startHosting(difficulty)
     fun browseLanDuel() = lanDuelTransport.startBrowsing()
     fun connectLanDuel(host: String, port: Int) = lanDuelTransport.connectTo(host, port)
     fun closeLanDuel() = lanDuelTransport.close()
